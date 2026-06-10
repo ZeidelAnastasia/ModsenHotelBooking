@@ -2,8 +2,6 @@ package com.example.hotelbooking.dto;
 
 import lombok.Data;
 
-import java.util.UUID;
-
 @Data
 public class HotelResponseDTO {
 

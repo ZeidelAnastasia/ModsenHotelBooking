@@ -1,0 +1,284 @@
+package com.example.hotelbooking.serviceImpl;
+
+import com.example.hotelbooking.dto.RoomRequestDTO;
+import com.example.hotelbooking.dto.RoomResponseDTO;
+import com.example.hotelbooking.entity.Booking;
+import com.example.hotelbooking.entity.Room;
+import com.example.hotelbooking.enums.BookingStatus;
+import com.example.hotelbooking.enums.RoomType;
+import com.example.hotelbooking.mapper.RoomMapper;
+import com.example.hotelbooking.repository.BookingRepository;
+import com.example.hotelbooking.repository.HotelRepository;
+import com.example.hotelbooking.repository.RoomRepository;
+import com.example.hotelbooking.service.RoomService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.stereotype.Service;
+
+import java.math.BigDecimal;
+import java.time.LocalDate;
+import java.util.List;
+
+@Service
+@RequiredArgsConstructor
+public class RoomServiceImpl implements RoomService {
+
+    private final RoomRepository roomRepository;
+    private final HotelRepository hotelRepository;
+    private final BookingRepository bookingRepository;
+    private final RoomMapper roomMapper;
+    private final MongoTemplate mongoTemplate;
+
+    @Override
+    public RoomResponseDTO createRoom(RoomRequestDTO dto) {
+
+        hotelRepository.findById(dto.getHotelId())
+                .orElseThrow(() ->
+                        new RuntimeException("Hotel not found with id: " + dto.getHotelId()));
+
+        Room room = Room.builder()
+                .hotelId(dto.getHotelId())
+                .roomType(dto.getRoomType())
+                .pricePerNight(dto.getPricePerNight())
+                .capacity(dto.getCapacity())
+                .description(dto.getDescription())
+                .amenities(dto.getAmenities())
+                .area(dto.getArea())
+                .build();
+
+        Room savedRoom = roomRepository.save(room);
+
+        return roomMapper.toDto(savedRoom);
+    }
+
+    @Override
+    public RoomResponseDTO updateRoom(String roomId, RoomRequestDTO dto) {
+
+        Room room = roomRepository.findById(roomId)
+                .orElseThrow(()-> new RuntimeException("Room with id " + roomId + " not found"));
+
+        hotelRepository.findById(dto.getHotelId())
+                .orElseThrow(() ->
+                        new RuntimeException("Hotel not found with id: " + dto.getHotelId()));
+
+        room.setHotelId(dto.getHotelId());
+        room.setRoomType(dto.getRoomType());
+        room.setPricePerNight(dto.getPricePerNight());
+        room.setCapacity(dto.getCapacity());
+        room.setDescription(dto.getDescription());
+        room.setAmenities(dto.getAmenities());
+        room.setArea(dto.getArea());
+
+        Room updatedRoom = roomRepository.save(room);
+
+        return roomMapper.toDto(updatedRoom);
+    }
+
+    @Override
+    public void deleteRoom(String roomId) {
+
+        Room room = roomRepository.findById(roomId)
+                .orElseThrow(()-> new RuntimeException("Room with id " + roomId + " not found"));
+
+        room.setDeleted(true);
+
+        roomRepository.save(room);
+    }
+
+    @Override
+    public RoomResponseDTO getRoomById(String roomId) {
+
+        Room room = roomRepository.findById(roomId)
+                .orElseThrow(()-> new RuntimeException("Room with id " + roomId + " not found"));
+
+        return roomMapper.toDto(room);
+    }
+
+    @Override
+    public Page<RoomResponseDTO> getHotelRooms(String hotelId, int page, int size) {
+
+        Pageable pageable = PageRequest.of(page, size);
+
+        return roomRepository
+                .findByHotelIdAndIsDeletedFalse(
+                        hotelId,
+                        pageable
+                )
+                .map(roomMapper::toDto);
+    }
+
+    @Override
+    public Page<RoomResponseDTO> filterRooms(RoomType roomType, Integer capacity, BigDecimal minPrice, BigDecimal maxPrice, int page, int size) {
+
+        Query query = new Query();
+
+        query.addCriteria(
+                Criteria.where("isDeleted").is(false)
+        );
+
+        if (roomType != null) {
+            query.addCriteria(
+                    Criteria.where("roomType").is(roomType)
+            );
+        }
+
+        if (capacity != null) {
+            query.addCriteria(
+                    Criteria.where("capacity").gte(capacity)
+            );
+        }
+
+        if (minPrice != null || maxPrice != null) {
+
+            Criteria priceCriteria =
+                    Criteria.where("pricePerNight");
+
+            if (minPrice != null) {
+                priceCriteria.gte(minPrice);
+            }
+
+            if (maxPrice != null) {
+                priceCriteria.lte(maxPrice);
+            }
+
+            query.addCriteria(priceCriteria);
+        }
+
+        long total = mongoTemplate.count(query, Room.class);
+
+        Pageable pageable = PageRequest.of(page, size);
+
+        query.with(pageable);
+
+        List<RoomResponseDTO> rooms = mongoTemplate.find(query, Room.class)
+                .stream().map(roomMapper::toDto).toList();
+
+        return new PageImpl<>(rooms, pageable, total);
+    }
+
+    @Override
+    public Page<RoomResponseDTO> searchByAmenity(
+            String amenity,
+            int page,
+            int size
+    ) {
+
+        Query query = new Query();
+
+        query.addCriteria(
+                Criteria.where("isDeleted")
+                        .is(false)
+        );
+
+        query.addCriteria(
+                Criteria.where("amenities")
+                        .regex(amenity, "i")
+        );
+
+        long total =
+                mongoTemplate.count(
+                        query,
+                        Room.class
+                );
+
+        Pageable pageable =
+                PageRequest.of(page, size);
+
+        query.with(pageable);
+
+        List<RoomResponseDTO> rooms =
+                mongoTemplate.find(
+                                query,
+                                Room.class
+                        )
+                        .stream()
+                        .map(roomMapper::toDto)
+                        .toList();
+
+        return new PageImpl<>(
+                rooms,
+                pageable,
+                total
+        );
+    }
+
+    @Override
+    public Page<RoomResponseDTO> findAvailableRooms(
+            LocalDate checkIn,
+            LocalDate checkOut,
+            int page,
+            int size
+    ) {
+
+        List<Room> availableRooms =
+                roomRepository.findByIsDeletedFalse()
+                        .stream()
+                        .filter(room ->
+                                isRoomAvailable(
+                                        room.getId(),
+                                        checkIn,
+                                        checkOut
+                                ))
+                        .toList();
+
+        Pageable pageable =
+                PageRequest.of(page, size);
+
+        int start =
+                (int) pageable.getOffset();
+
+        int end =
+                Math.min(
+                        start + pageable.getPageSize(),
+                        availableRooms.size()
+                );
+
+        List<RoomResponseDTO> content =
+                availableRooms.subList(start, end)
+                        .stream()
+                        .map(roomMapper::toDto)
+                        .toList();
+
+        return new PageImpl<>(
+                content,
+                pageable,
+                availableRooms.size()
+        );
+    }
+
+    private boolean isRoomAvailable(
+            String roomId,
+            LocalDate checkIn,
+            LocalDate checkOut
+    ) {
+
+        List<Booking> bookings =
+                bookingRepository.findByRoomIdAndStatusIn(
+                        roomId,
+                        List.of(
+                                BookingStatus.CREATED,
+                                BookingStatus.CONFIRMED
+                        )
+                );
+
+        return bookings.stream()
+                .noneMatch(booking ->
+
+                        checkIn.isBefore(
+                                booking.getCheckOutDate()
+                        )
+
+                                &&
+
+                                checkOut.isAfter(
+                                        booking.getCheckInDate()
+                                )
+                );
+    }
+}

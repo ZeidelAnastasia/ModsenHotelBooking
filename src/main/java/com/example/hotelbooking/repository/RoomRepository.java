@@ -10,20 +10,13 @@ import org.springframework.data.mongodb.repository.Query;
 import java.math.BigDecimal;
 import java.util.List;
 
-public interface RoomRepository extends MongoRepository<Room, String> {
+public interface RoomRepository
+        extends MongoRepository<Room, String> {
 
-    Page<Room> findByHotelId(String hotelId, Pageable pageable);
-
-    Page<Room> findByRoomType(RoomType roomType, Pageable pageable);
-
-    Page<Room> findByCapacityGreaterThenEqual(Integer capacity, Pageable pageable);
-
-    Page<Room> findByPricePerNightBetween(
-            BigDecimal min,
-            BigDecimal max,
+    Page<Room> findByHotelIdAndIsDeletedFalse(
+            String hotelId,
             Pageable pageable
     );
 
-    @Query("{ 'amenities' : { $regex: ?0, $options: 'i' } }")
-    Page<Room> findByAmenityContaining(String amenity, Pageable pageable);
+    List<Room> findByIsDeletedFalse();
 }

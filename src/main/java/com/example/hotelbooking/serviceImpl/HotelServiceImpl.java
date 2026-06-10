@@ -1,0 +1,115 @@
+package com.example.hotelbooking.serviceImpl;
+
+import com.example.hotelbooking.dto.HotelRequestDTO;
+import com.example.hotelbooking.dto.HotelResponseDTO;
+import com.example.hotelbooking.entity.Hotel;
+import com.example.hotelbooking.mapper.HotelMapper;
+import com.example.hotelbooking.repository.HotelRepository;
+import com.example.hotelbooking.service.HotelService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+
+@Service
+@RequiredArgsConstructor
+public class HotelServiceImpl implements HotelService {
+
+    private final HotelRepository hotelRepository;
+    private final HotelMapper hotelMapper;
+
+    @Override
+    public HotelResponseDTO createHotel(HotelRequestDTO dto) {
+
+        if(hotelRepository.existsByNameAndCity(dto.getName(), dto.getCity())) {
+            throw new RuntimeException("Hotel with name '" + dto.getName() +
+                    "' already exists in city '" + dto.getCity() + "'"
+            );
+        }
+
+        Hotel hotel = Hotel.builder()
+                .name(dto.getName())
+                .city(dto.getCity())
+                .country(dto.getCountry())
+                .address(dto.getAddress())
+                .managerId(dto.getManagerId())
+                .rating(0.0)
+                .isDeleted(false)
+                .build();
+
+        Hotel savedHotel = hotelRepository.save(hotel);
+
+        return hotelMapper.toDto(savedHotel);
+    }
+
+    @Override
+    public HotelResponseDTO updateHotel(String hotelId, HotelRequestDTO dto) {
+
+        Hotel hotel = hotelRepository.findById(hotelId)
+                .orElseThrow(()-> new RuntimeException("Hotel with id " + hotelId + " not found"));
+
+        if (!hotel.getName().equals(dto.getName()) || !hotel.getCity().equals(dto.getCity())) {
+
+            if (hotelRepository.existsByNameAndCity(
+                    dto.getName(),
+                    dto.getCity()
+            )) {
+
+                throw new RuntimeException("Hotel with this name already exists in the city");
+            }
+        }
+
+        hotel.setName(dto.getName());
+        hotel.setCity(dto.getCity());
+        hotel.setCountry(dto.getCountry());
+        hotel.setAddress(dto.getAddress());
+        hotel.setManagerId(dto.getManagerId());
+
+        Hotel updateHotel = hotelRepository.save(hotel);
+
+        return hotelMapper.toDto(updateHotel);
+    }
+
+    @Override
+    public void deleteHotel(String hotelId) {
+
+        Hotel hotel = hotelRepository.findById(hotelId)
+                .orElseThrow(()-> new RuntimeException("Hotel with id " + hotelId + " not found"));
+
+        hotel.setDeleted(true);
+
+        hotelRepository.save(hotel);
+    }
+
+    @Override
+    public HotelResponseDTO getHotelById(String hotelId) {
+
+        Hotel hotel = hotelRepository.findById(hotelId)
+                .orElseThrow(()-> new RuntimeException("Hotel with id " + hotelId + " not found"));
+
+        return hotelMapper.toDto(hotel);
+    }
+
+    @Override
+    public Page<HotelResponseDTO> searchHotels(String city, String country, Double minRating, int page, int size, String sortBy) {
+
+        Sort sort = Sort.by(sortBy);
+
+        Pageable pageable = PageRequest.of(page, size, sort);
+
+        String cityFilter = city == null ? "" : city;
+
+        String countryFilter = country == null ? "" : country;
+
+        Double ratingFilter = minRating == null ? 0.0 : minRating;
+
+        return hotelRepository.searchHotels(
+                cityFilter,
+                countryFilter,
+                ratingFilter,
+                pageable
+        ).map(hotelMapper::toDto);
+    }
+}
