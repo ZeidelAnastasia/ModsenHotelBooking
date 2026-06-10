@@ -19,9 +19,9 @@ import java.util.List;
 public class Room {
 
     @Id
-    private Long id;
+    private String id;
 
-    private Long hotelId;
+    private String hotelId;
 
     private RoomType roomType;
 

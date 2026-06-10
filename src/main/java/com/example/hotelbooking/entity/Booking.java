@@ -10,7 +10,6 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.UUID;
 
 @Data
 @Builder
@@ -20,11 +19,11 @@ import java.util.UUID;
 public class Booking {
 
     @Id
-    private Long id;
+    private String id;
 
-    private UUID userId;
+    private String userId;
 
-    private Long roomId;
+    private String roomId;
 
     private LocalDate checkInDate;
 

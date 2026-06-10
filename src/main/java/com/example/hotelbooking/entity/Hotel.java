@@ -8,8 +8,6 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.mapping.Document;
 
-import java.util.UUID;
-
 @Data
 @Builder
 @NoArgsConstructor
@@ -23,7 +21,7 @@ import java.util.UUID;
 public class Hotel {
 
     @Id
-    private Long id;
+    private String id;
 
     private String name;
 
@@ -35,7 +33,7 @@ public class Hotel {
 
     private Double rating;
 
-    private UUID managerId;
+    private String managerId;
 
     private boolean isDeleted;
 }

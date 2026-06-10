@@ -9,7 +9,6 @@ import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.math.BigDecimal;
-import java.util.UUID;
 
 @Data
 @Builder
@@ -19,9 +18,9 @@ import java.util.UUID;
 public class LoyaltyProgram {
 
     @Id
-    private Long id;
+    private String id;
 
-    private UUID userId;
+    private String userId;
 
     private Integer totalPoints;
 
