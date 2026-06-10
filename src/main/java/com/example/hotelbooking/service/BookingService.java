@@ -9,7 +9,7 @@ public interface BookingService {
 
     BookingResponseDTO createBooking(BookingRequestDTO dto);
 
-    void requestCancellation(String booking);
+    void requestCancellation(String bookingId);
 
     List<BookingResponseDTO> getMyBookings();
 
