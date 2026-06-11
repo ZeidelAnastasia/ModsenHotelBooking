@@ -1,0 +1,21 @@
+package com.example.hotelbooking.loyaltyStrategy;
+
+import com.example.hotelbooking.enums.LoyaltyTier;
+import org.springframework.stereotype.Component;
+
+import java.math.BigDecimal;
+
+@Component
+public class BronzeDiscountStrategy implements LoyaltyDiscountStrategy {
+
+    @Override
+    public LoyaltyTier getTier() {
+        return LoyaltyTier.BRONZE;
+    }
+
+    @Override
+    public BigDecimal applyDiscount(BigDecimal amount) {
+        return amount;
+    }
+}
+

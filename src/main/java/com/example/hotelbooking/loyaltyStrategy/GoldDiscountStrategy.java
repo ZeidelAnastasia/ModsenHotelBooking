@@ -1,12 +1,17 @@
 package com.example.hotelbooking.loyaltyStrategy;
 
+import com.example.hotelbooking.enums.LoyaltyTier;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;
 
 @Component
-public class GoldDiscountStrategy
-        implements LoyaltyDiscountStrategy {
+public class GoldDiscountStrategy implements LoyaltyDiscountStrategy {
+
+    @Override
+    public LoyaltyTier getTier() {
+        return LoyaltyTier.GOLD;
+    }
 
     @Override
     public BigDecimal applyDiscount(
