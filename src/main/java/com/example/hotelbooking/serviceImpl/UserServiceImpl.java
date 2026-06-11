@@ -4,6 +4,7 @@ import com.example.hotelbooking.dto.UserResponseDTO;
 import com.example.hotelbooking.entity.User;
 import com.example.hotelbooking.enums.AuditAction;
 import com.example.hotelbooking.enums.UserRole;
+import com.example.hotelbooking.exception.AccessDeniedException;
 import com.example.hotelbooking.exception.UserNotFoundException;
 import com.example.hotelbooking.mapper.UserMapper;
 import com.example.hotelbooking.repository.UserRepository;
@@ -26,6 +27,13 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public Page<UserResponseDTO> getUsers(int page, int size) {
+
+        User currentUser = userContext.getCurrentUser();
+
+        if (currentUser.getRole() != UserRole.ADMIN) {
+            throw new AccessDeniedException("Only admins can change roles");
+        }
+
         return userRepository.findAll(PageRequest.of(page, size)).map(userMapper::toDto);
     }
 
@@ -40,6 +48,12 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void changeRole(String userId, UserRole newRole) {
+
+        User currentUser = userContext.getCurrentUser();
+
+        if (currentUser.getRole() != UserRole.ADMIN) {
+            throw new AccessDeniedException("Only admins can change roles");
+        }
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException(userId));
@@ -64,6 +78,12 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public void deleteUser(String userId) {
+
+        User currentUser = userContext.getCurrentUser();
+
+        if (currentUser.getRole() != UserRole.ADMIN) {
+            throw new AccessDeniedException("Only admins can change roles");
+        }
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException(userId));

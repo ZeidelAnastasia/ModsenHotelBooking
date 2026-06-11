@@ -3,7 +3,10 @@ package com.example.hotelbooking.serviceImpl;
 import com.example.hotelbooking.dto.HotelRequestDTO;
 import com.example.hotelbooking.dto.HotelResponseDTO;
 import com.example.hotelbooking.entity.Hotel;
+import com.example.hotelbooking.entity.User;
 import com.example.hotelbooking.enums.AuditAction;
+import com.example.hotelbooking.enums.UserRole;
+import com.example.hotelbooking.exception.AccessDeniedException;
 import com.example.hotelbooking.exception.HotelBookingException;
 import com.example.hotelbooking.exception.HotelNotFoundException;
 import com.example.hotelbooking.mapper.HotelMapper;
@@ -30,6 +33,13 @@ public class HotelServiceImpl implements HotelService {
     @Override
     public HotelResponseDTO createHotel(HotelRequestDTO dto) {
 
+        UserRole role = userContext.getCurrentUser().getRole();
+
+        if (role != UserRole.ADMIN && role != UserRole.HOTEL_MANAGER) {
+
+            throw new AccessDeniedException("Access denied");
+        }
+
         if(hotelRepository.existsByNameAndCity(dto.getName(), dto.getCity())) {
             throw new HotelBookingException("Hotel with name '" + dto.getName() +
                     "' already exists in city '" + dto.getCity() + "'"
@@ -54,8 +64,24 @@ public class HotelServiceImpl implements HotelService {
     @Override
     public HotelResponseDTO updateHotel(String hotelId, HotelRequestDTO dto) {
 
+        UserRole role = userContext.getCurrentUser().getRole();
+
+        if (role != UserRole.ADMIN && role != UserRole.HOTEL_MANAGER) {
+
+            throw new AccessDeniedException("Access denied");
+        }
+
         Hotel hotel = hotelRepository.findById(hotelId)
                 .orElseThrow(()-> new HotelNotFoundException(hotelId));
+
+        User currentUser =
+                userContext.getCurrentUser();
+
+        if (currentUser.getRole() == UserRole.HOTEL_MANAGER &&
+                !hotel.getManagerId().equals(currentUser.getId())) {
+
+            throw new AccessDeniedException("You can manage only your hotels");
+        }
 
         if (!hotel.getName().equals(dto.getName()) || !hotel.getCity().equals(dto.getCity())) {
 
@@ -82,8 +108,24 @@ public class HotelServiceImpl implements HotelService {
     @Override
     public void deleteHotel(String hotelId) {
 
+        UserRole role = userContext.getCurrentUser().getRole();
+
+        if (role != UserRole.ADMIN && role != UserRole.HOTEL_MANAGER) {
+
+            throw new AccessDeniedException("Access denied");
+        }
+
         Hotel hotel = hotelRepository.findById(hotelId)
                 .orElseThrow(()-> new HotelNotFoundException(hotelId));
+
+        User currentUser =
+                userContext.getCurrentUser();
+
+        if (currentUser.getRole() == UserRole.HOTEL_MANAGER &&
+                !hotel.getManagerId().equals(currentUser.getId())) {
+
+            throw new AccessDeniedException("You can manage only your hotels");
+        }
 
         hotel.setDeleted(true);
 

@@ -7,10 +7,8 @@ import com.example.hotelbooking.entity.Hotel;
 import com.example.hotelbooking.entity.Room;
 import com.example.hotelbooking.entity.User;
 import com.example.hotelbooking.enums.BookingStatus;
-import com.example.hotelbooking.exception.AccessDeniedException;
-import com.example.hotelbooking.exception.BookingNotFoundException;
-import com.example.hotelbooking.exception.HotelBookingException;
-import com.example.hotelbooking.exception.RoomNotFoundException;
+import com.example.hotelbooking.enums.UserRole;
+import com.example.hotelbooking.exception.*;
 import com.example.hotelbooking.mapper.BookingMapper;
 import com.example.hotelbooking.repository.BookingRepository;
 import com.example.hotelbooking.repository.HotelRepository;
@@ -43,6 +41,11 @@ public class BookingServiceImpl implements BookingService {
     public BookingResponseDTO createBooking(BookingRequestDTO dto) {
 
         User currentUser = userContext.getCurrentUser();
+
+        if (userContext.getCurrentUser().getRole() != UserRole.CUSTOMER) {
+
+            throw new AccessDeniedException("Only customers can create bookings");
+        }
 
         Room room = roomRepository.findById(dto.getRoomId())
                 .orElseThrow(()-> new RoomNotFoundException(dto.getRoomId()));
@@ -94,12 +97,9 @@ public class BookingServiceImpl implements BookingService {
         User currentUser =
                 userContext.getCurrentUser();
 
-        if (!booking.getUserId()
-                .equals(currentUser.getId())) {
+        if (!booking.getUserId().equals(currentUser.getId())) {
 
-            throw new AccessDeniedException(
-                    "You can cancel only your bookings"
-            );
+            throw new AccessDeniedException("You can cancel only your bookings");
         }
 
         requestService.createRequest(bookingId);
@@ -126,8 +126,8 @@ public class BookingServiceImpl implements BookingService {
 
         List<String> roomIds = roomRepository.findAll()
                 .stream()
-                .filter(room -> managerHotelIds.contains(room.getHotelId())
-                        ).map(Room::getId).toList();
+                .filter(room -> managerHotelIds.contains(room.getHotelId()))
+                .map(Room::getId).toList();
 
         return bookingRepository.findAll()
                 .stream()
@@ -139,8 +139,27 @@ public class BookingServiceImpl implements BookingService {
     @Override
     public void confirmBooking(String bookingId) {
 
+        if (userContext.getCurrentUser().getRole() != UserRole.HOTEL_MANAGER) {
+
+            throw new AccessDeniedException("Only managers can confirm bookings");
+        }
+
         Booking booking = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
+
+        Room room = roomRepository.findById(booking.getRoomId())
+                .orElseThrow(()-> new RoomNotFoundException(booking.getRoomId()));
+
+        Hotel hotel = hotelRepository.findById(room.getHotelId())
+                .orElseThrow(() -> new HotelNotFoundException(room.getHotelId()));
+
+        User currentUser = userContext.getCurrentUser();
+
+        if (currentUser.getRole() == UserRole.HOTEL_MANAGER &&
+                !hotel.getManagerId().equals(currentUser.getId())) {
+
+            throw new AccessDeniedException("You can manage only your hotels");
+        }
 
         booking.setStatus(BookingStatus.CONFIRMED);
 
@@ -150,8 +169,27 @@ public class BookingServiceImpl implements BookingService {
     @Override
     public void completeBooking(String bookingId) {
 
+        if (userContext.getCurrentUser().getRole() != UserRole.HOTEL_MANAGER) {
+
+            throw new AccessDeniedException("Only managers can complete bookings");
+        }
+
         Booking booking = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
+
+        Room room = roomRepository.findById(booking.getRoomId())
+                .orElseThrow(()-> new RoomNotFoundException(booking.getRoomId()));
+
+        Hotel hotel = hotelRepository.findById(room.getHotelId())
+                .orElseThrow(() -> new HotelNotFoundException(room.getHotelId()));
+
+        User currentUser = userContext.getCurrentUser();
+
+        if (currentUser.getRole() == UserRole.HOTEL_MANAGER &&
+                !hotel.getManagerId().equals(currentUser.getId())) {
+
+            throw new AccessDeniedException("You can manage only your hotels");
+        }
 
         booking.setStatus(BookingStatus.COMPLETED);
 

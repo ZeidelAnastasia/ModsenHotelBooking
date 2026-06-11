@@ -3,15 +3,20 @@ package com.example.hotelbooking.serviceImpl;
 import com.example.hotelbooking.dto.RoomRequestDTO;
 import com.example.hotelbooking.dto.RoomResponseDTO;
 import com.example.hotelbooking.entity.Booking;
+import com.example.hotelbooking.entity.Hotel;
 import com.example.hotelbooking.entity.Room;
+import com.example.hotelbooking.entity.User;
 import com.example.hotelbooking.enums.BookingStatus;
 import com.example.hotelbooking.enums.RoomType;
+import com.example.hotelbooking.enums.UserRole;
+import com.example.hotelbooking.exception.AccessDeniedException;
 import com.example.hotelbooking.exception.HotelNotFoundException;
 import com.example.hotelbooking.exception.RoomNotFoundException;
 import com.example.hotelbooking.mapper.RoomMapper;
 import com.example.hotelbooking.repository.BookingRepository;
 import com.example.hotelbooking.repository.HotelRepository;
 import com.example.hotelbooking.repository.RoomRepository;
+import com.example.hotelbooking.security.UserContext;
 import com.example.hotelbooking.service.RoomService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -36,12 +41,28 @@ public class RoomServiceImpl implements RoomService {
     private final BookingRepository bookingRepository;
     private final RoomMapper roomMapper;
     private final MongoTemplate mongoTemplate;
+    private final UserContext userContext;
 
     @Override
     public RoomResponseDTO createRoom(RoomRequestDTO dto) {
 
-        hotelRepository.findById(dto.getHotelId())
+        UserRole role = userContext.getCurrentUser().getRole();
+
+        if (role != UserRole.ADMIN && role != UserRole.HOTEL_MANAGER) {
+
+            throw new AccessDeniedException("Access denied");
+        }
+
+        Hotel hotel = hotelRepository.findById(dto.getHotelId())
                 .orElseThrow(() -> new HotelNotFoundException(dto.getHotelId()));
+
+        User currentUser = userContext.getCurrentUser();
+
+        if (currentUser.getRole() == UserRole.HOTEL_MANAGER &&
+                !hotel.getManagerId().equals(currentUser.getId())) {
+
+            throw new AccessDeniedException("You can manage only your hotels");
+        }
 
         Room room = Room.builder()
                 .hotelId(dto.getHotelId())
@@ -61,11 +82,27 @@ public class RoomServiceImpl implements RoomService {
     @Override
     public RoomResponseDTO updateRoom(String roomId, RoomRequestDTO dto) {
 
+        UserRole role = userContext.getCurrentUser().getRole();
+
+        if (role != UserRole.ADMIN && role != UserRole.HOTEL_MANAGER) {
+
+            throw new AccessDeniedException("Access denied");
+        }
+
+        Hotel hotel = hotelRepository.findById(dto.getHotelId())
+                .orElseThrow(() -> new HotelNotFoundException(dto.getHotelId()));
+
+        User currentUser =
+                userContext.getCurrentUser();
+
+        if (currentUser.getRole() == UserRole.HOTEL_MANAGER &&
+                !hotel.getManagerId().equals(currentUser.getId())) {
+
+            throw new AccessDeniedException("You can manage only your hotels");
+        }
+
         Room room = roomRepository.findById(roomId)
                 .orElseThrow(()-> new RoomNotFoundException(roomId));
-
-        hotelRepository.findById(dto.getHotelId())
-                .orElseThrow(() -> new HotelNotFoundException(dto.getHotelId()));
 
         room.setHotelId(dto.getHotelId());
         room.setRoomType(dto.getRoomType());
@@ -83,8 +120,26 @@ public class RoomServiceImpl implements RoomService {
     @Override
     public void deleteRoom(String roomId) {
 
+        UserRole role = userContext.getCurrentUser().getRole();
+
+        if (role != UserRole.ADMIN && role != UserRole.HOTEL_MANAGER) {
+
+            throw new AccessDeniedException("Access denied");
+        }
+
         Room room = roomRepository.findById(roomId)
                 .orElseThrow(()-> new RoomNotFoundException(roomId));
+
+        Hotel hotel = hotelRepository.findById(room.getHotelId())
+                .orElseThrow(() -> new HotelNotFoundException(room.getHotelId()));
+
+        User currentUser = userContext.getCurrentUser();
+
+        if (currentUser.getRole() == UserRole.HOTEL_MANAGER &&
+                !hotel.getManagerId().equals(currentUser.getId())) {
+
+            throw new AccessDeniedException("You can manage only your hotels");
+        }
 
         room.setDeleted(true);
 
