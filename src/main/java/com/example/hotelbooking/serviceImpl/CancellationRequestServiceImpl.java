@@ -5,6 +5,8 @@ import com.example.hotelbooking.entity.CancellationRequest;
 import com.example.hotelbooking.entity.User;
 import com.example.hotelbooking.enums.BookingStatus;
 import com.example.hotelbooking.enums.CancellationRequestStatus;
+import com.example.hotelbooking.exception.BookingNotFoundException;
+import com.example.hotelbooking.exception.HotelBookingException;
 import com.example.hotelbooking.repository.BookingRepository;
 import com.example.hotelbooking.repository.CancellationRequestRepository;
 import com.example.hotelbooking.security.UserContext;
@@ -27,7 +29,7 @@ public class CancellationRequestServiceImpl implements CancellationRequestServic
     public CancellationRequest createRequest(String bookingId) {
 
         Booking booking = bookingRepository.findById(bookingId)
-                .orElseThrow(() -> new RuntimeException("Booking not found"));
+                .orElseThrow(() -> new BookingNotFoundException(bookingId));
 
         User currentUser = userContext.getCurrentUser();
 
@@ -53,14 +55,14 @@ public class CancellationRequestServiceImpl implements CancellationRequestServic
     public void approveRequest(String requestId) {
 
         CancellationRequest request = requestRepository.findById(requestId)
-                .orElseThrow(() -> new RuntimeException("Request not found"));
+                .orElseThrow(() -> new HotelBookingException("Request not found"));
 
         request.setStatus(CancellationRequestStatus.APPROVED);
 
         requestRepository.save(request);
 
         Booking booking = bookingRepository.findById(request.getBookingId())
-                .orElseThrow(() -> new RuntimeException("Booking not found"));
+                .orElseThrow(() -> new BookingNotFoundException(request.getBookingId()));
 
         booking.setStatus(BookingStatus.CANCELLED);
 
@@ -71,7 +73,7 @@ public class CancellationRequestServiceImpl implements CancellationRequestServic
     public void rejectRequest(String requestId) {
 
         CancellationRequest request = requestRepository.findById(requestId)
-                .orElseThrow(() -> new RuntimeException("Request not found"));
+                .orElseThrow(() -> new HotelBookingException("Request not found"));
 
         request.setStatus(CancellationRequestStatus.REJECTED);
 

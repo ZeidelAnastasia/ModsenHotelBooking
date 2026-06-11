@@ -7,6 +7,10 @@ import com.example.hotelbooking.entity.Hotel;
 import com.example.hotelbooking.entity.Room;
 import com.example.hotelbooking.entity.User;
 import com.example.hotelbooking.enums.BookingStatus;
+import com.example.hotelbooking.exception.AccessDeniedException;
+import com.example.hotelbooking.exception.BookingNotFoundException;
+import com.example.hotelbooking.exception.HotelBookingException;
+import com.example.hotelbooking.exception.RoomNotFoundException;
 import com.example.hotelbooking.mapper.BookingMapper;
 import com.example.hotelbooking.repository.BookingRepository;
 import com.example.hotelbooking.repository.HotelRepository;
@@ -41,7 +45,7 @@ public class BookingServiceImpl implements BookingService {
         User currentUser = userContext.getCurrentUser();
 
         Room room = roomRepository.findById(dto.getRoomId())
-                .orElseThrow(()-> new RuntimeException("Room with id " + dto.getRoomId() + " not found"));
+                .orElseThrow(()-> new RoomNotFoundException(dto.getRoomId()));
 
         boolean hasConflict = bookingRepository.findByRoomIdAndStatusIn(
                 room.getId(),
@@ -55,7 +59,7 @@ public class BookingServiceImpl implements BookingService {
         );
 
         if (hasConflict){
-            throw new RuntimeException("Room is not available for selected dates");
+            throw new HotelBookingException("Room is not available for selected dates");
         }
 
         long nights = ChronoUnit.DAYS.between(
@@ -85,7 +89,7 @@ public class BookingServiceImpl implements BookingService {
     public void requestCancellation(String bookingId) {
 
         Booking booking = bookingRepository.findById(bookingId)
-                .orElseThrow(() -> new RuntimeException("Booking not found"));
+                .orElseThrow(() -> new BookingNotFoundException(bookingId));
 
         User currentUser =
                 userContext.getCurrentUser();
@@ -93,7 +97,7 @@ public class BookingServiceImpl implements BookingService {
         if (!booking.getUserId()
                 .equals(currentUser.getId())) {
 
-            throw new RuntimeException(
+            throw new AccessDeniedException(
                     "You can cancel only your bookings"
             );
         }
@@ -136,7 +140,7 @@ public class BookingServiceImpl implements BookingService {
     public void confirmBooking(String bookingId) {
 
         Booking booking = bookingRepository.findById(bookingId)
-                .orElseThrow(() -> new RuntimeException("Booking not found"));
+                .orElseThrow(() -> new BookingNotFoundException(bookingId));
 
         booking.setStatus(BookingStatus.CONFIRMED);
 
@@ -147,7 +151,7 @@ public class BookingServiceImpl implements BookingService {
     public void completeBooking(String bookingId) {
 
         Booking booking = bookingRepository.findById(bookingId)
-                .orElseThrow(() -> new RuntimeException("Booking not found"));
+                .orElseThrow(() -> new BookingNotFoundException(bookingId));
 
         booking.setStatus(BookingStatus.COMPLETED);
 

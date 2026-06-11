@@ -4,6 +4,8 @@ import com.example.hotelbooking.dto.HotelRequestDTO;
 import com.example.hotelbooking.dto.HotelResponseDTO;
 import com.example.hotelbooking.entity.Hotel;
 import com.example.hotelbooking.enums.AuditAction;
+import com.example.hotelbooking.exception.HotelBookingException;
+import com.example.hotelbooking.exception.HotelNotFoundException;
 import com.example.hotelbooking.mapper.HotelMapper;
 import com.example.hotelbooking.repository.HotelRepository;
 import com.example.hotelbooking.security.UserContext;
@@ -29,7 +31,7 @@ public class HotelServiceImpl implements HotelService {
     public HotelResponseDTO createHotel(HotelRequestDTO dto) {
 
         if(hotelRepository.existsByNameAndCity(dto.getName(), dto.getCity())) {
-            throw new RuntimeException("Hotel with name '" + dto.getName() +
+            throw new HotelBookingException("Hotel with name '" + dto.getName() +
                     "' already exists in city '" + dto.getCity() + "'"
             );
         }
@@ -53,7 +55,7 @@ public class HotelServiceImpl implements HotelService {
     public HotelResponseDTO updateHotel(String hotelId, HotelRequestDTO dto) {
 
         Hotel hotel = hotelRepository.findById(hotelId)
-                .orElseThrow(()-> new RuntimeException("Hotel with id " + hotelId + " not found"));
+                .orElseThrow(()-> new HotelNotFoundException(hotelId));
 
         if (!hotel.getName().equals(dto.getName()) || !hotel.getCity().equals(dto.getCity())) {
 
@@ -62,7 +64,7 @@ public class HotelServiceImpl implements HotelService {
                     dto.getCity()
             )) {
 
-                throw new RuntimeException("Hotel with this name already exists in the city");
+                throw new HotelBookingException("Hotel with this name already exists in the city");
             }
         }
 
@@ -81,7 +83,7 @@ public class HotelServiceImpl implements HotelService {
     public void deleteHotel(String hotelId) {
 
         Hotel hotel = hotelRepository.findById(hotelId)
-                .orElseThrow(()-> new RuntimeException("Hotel with id " + hotelId + " not found"));
+                .orElseThrow(()-> new HotelNotFoundException(hotelId));
 
         hotel.setDeleted(true);
 
@@ -102,7 +104,7 @@ public class HotelServiceImpl implements HotelService {
     public HotelResponseDTO getHotelById(String hotelId) {
 
         Hotel hotel = hotelRepository.findById(hotelId)
-                .orElseThrow(()-> new RuntimeException("Hotel with id " + hotelId + " not found"));
+                .orElseThrow(()-> new HotelNotFoundException(hotelId));
 
         return hotelMapper.toDto(hotel);
     }

@@ -6,6 +6,8 @@ import com.example.hotelbooking.entity.Booking;
 import com.example.hotelbooking.entity.Room;
 import com.example.hotelbooking.enums.BookingStatus;
 import com.example.hotelbooking.enums.RoomType;
+import com.example.hotelbooking.exception.HotelNotFoundException;
+import com.example.hotelbooking.exception.RoomNotFoundException;
 import com.example.hotelbooking.mapper.RoomMapper;
 import com.example.hotelbooking.repository.BookingRepository;
 import com.example.hotelbooking.repository.HotelRepository;
@@ -39,8 +41,7 @@ public class RoomServiceImpl implements RoomService {
     public RoomResponseDTO createRoom(RoomRequestDTO dto) {
 
         hotelRepository.findById(dto.getHotelId())
-                .orElseThrow(() ->
-                        new RuntimeException("Hotel not found with id: " + dto.getHotelId()));
+                .orElseThrow(() -> new HotelNotFoundException(dto.getHotelId()));
 
         Room room = Room.builder()
                 .hotelId(dto.getHotelId())
@@ -61,11 +62,10 @@ public class RoomServiceImpl implements RoomService {
     public RoomResponseDTO updateRoom(String roomId, RoomRequestDTO dto) {
 
         Room room = roomRepository.findById(roomId)
-                .orElseThrow(()-> new RuntimeException("Room with id " + roomId + " not found"));
+                .orElseThrow(()-> new RoomNotFoundException(roomId));
 
         hotelRepository.findById(dto.getHotelId())
-                .orElseThrow(() ->
-                        new RuntimeException("Hotel not found with id: " + dto.getHotelId()));
+                .orElseThrow(() -> new HotelNotFoundException(dto.getHotelId()));
 
         room.setHotelId(dto.getHotelId());
         room.setRoomType(dto.getRoomType());
@@ -84,7 +84,7 @@ public class RoomServiceImpl implements RoomService {
     public void deleteRoom(String roomId) {
 
         Room room = roomRepository.findById(roomId)
-                .orElseThrow(()-> new RuntimeException("Room with id " + roomId + " not found"));
+                .orElseThrow(()-> new RoomNotFoundException(roomId));
 
         room.setDeleted(true);
 
@@ -95,13 +95,17 @@ public class RoomServiceImpl implements RoomService {
     public RoomResponseDTO getRoomById(String roomId) {
 
         Room room = roomRepository.findById(roomId)
-                .orElseThrow(()-> new RuntimeException("Room with id " + roomId + " not found"));
+                .orElseThrow(()-> new RoomNotFoundException(roomId));
 
         return roomMapper.toDto(room);
     }
 
     @Override
     public Page<RoomResponseDTO> getHotelRooms(String hotelId, int page, int size) {
+
+        hotelRepository.findById(hotelId)
+                .orElseThrow(() -> new HotelNotFoundException(hotelId));
+
 
         Pageable pageable = PageRequest.of(page, size);
 
@@ -118,13 +122,11 @@ public class RoomServiceImpl implements RoomService {
 
         Query query = new Query();
 
-        query.addCriteria(
-                Criteria.where("isDeleted").is(false)
+        query.addCriteria(Criteria.where("isDeleted").is(false)
         );
 
         if (roomType != null) {
-            query.addCriteria(
-                    Criteria.where("roomType").is(roomType)
+            query.addCriteria(Criteria.where("roomType").is(roomType)
             );
         }
 
@@ -136,8 +138,7 @@ public class RoomServiceImpl implements RoomService {
 
         if (minPrice != null || maxPrice != null) {
 
-            Criteria priceCriteria =
-                    Criteria.where("pricePerNight");
+            Criteria priceCriteria = Criteria.where("pricePerNight");
 
             if (minPrice != null) {
                 priceCriteria.gte(minPrice);
@@ -172,13 +173,11 @@ public class RoomServiceImpl implements RoomService {
         Query query = new Query();
 
         query.addCriteria(
-                Criteria.where("isDeleted")
-                        .is(false)
+                Criteria.where("isDeleted").is(false)
         );
 
         query.addCriteria(
-                Criteria.where("amenities")
-                        .regex(amenity, "i")
+                Criteria.where("amenities").regex(amenity, "i")
         );
 
         long total =
@@ -269,16 +268,8 @@ public class RoomServiceImpl implements RoomService {
 
         return bookings.stream()
                 .noneMatch(booking ->
-
-                        checkIn.isBefore(
-                                booking.getCheckOutDate()
-                        )
-
-                                &&
-
-                                checkOut.isAfter(
-                                        booking.getCheckInDate()
-                                )
+                        checkIn.isBefore(booking.getCheckOutDate()) &&
+                                checkOut.isAfter(booking.getCheckInDate())
                 );
     }
 }

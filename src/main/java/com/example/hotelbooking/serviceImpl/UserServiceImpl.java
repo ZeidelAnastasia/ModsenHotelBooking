@@ -4,6 +4,7 @@ import com.example.hotelbooking.dto.UserResponseDTO;
 import com.example.hotelbooking.entity.User;
 import com.example.hotelbooking.enums.AuditAction;
 import com.example.hotelbooking.enums.UserRole;
+import com.example.hotelbooking.exception.UserNotFoundException;
 import com.example.hotelbooking.mapper.UserMapper;
 import com.example.hotelbooking.repository.UserRepository;
 import com.example.hotelbooking.security.UserContext;
@@ -32,7 +33,7 @@ public class UserServiceImpl implements UserService {
     public UserResponseDTO getById(String id) {
 
         User user = userRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("User with id " + id + " not found"));
+                .orElseThrow(() -> new UserNotFoundException(id));
 
         return userMapper.toDto(user);
     }
@@ -41,7 +42,7 @@ public class UserServiceImpl implements UserService {
     public void changeRole(String userId, UserRole newRole) {
 
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User with id " + userId + " not found"));
+                .orElseThrow(() -> new UserNotFoundException(userId));
 
         UserRole oldRole = user.getRole();
 
@@ -65,7 +66,7 @@ public class UserServiceImpl implements UserService {
     public void deleteUser(String userId) {
 
         User user = userRepository.findById(userId)
-                .orElseThrow(() -> new RuntimeException("User with id " + userId + " not found"));
+                .orElseThrow(() -> new UserNotFoundException(userId));
 
         user.setDeleted(true);
 

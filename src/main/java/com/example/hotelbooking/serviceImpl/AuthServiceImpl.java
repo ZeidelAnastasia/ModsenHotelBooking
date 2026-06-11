@@ -5,6 +5,7 @@ import com.example.hotelbooking.dto.UserRequestDTO;
 import com.example.hotelbooking.dto.UserResponseDTO;
 import com.example.hotelbooking.entity.User;
 import com.example.hotelbooking.enums.UserRole;
+import com.example.hotelbooking.exception.AuthenticationException;
 import com.example.hotelbooking.mapper.UserMapper;
 import com.example.hotelbooking.repository.UserRepository;
 import com.example.hotelbooking.security.UserContext;
@@ -26,13 +27,13 @@ public class AuthServiceImpl implements AuthService {
 
     public UserResponseDTO register(UserRequestDTO dto){
         if (userRepository.existsByUsername(dto.getUsername())) {
-            throw new RuntimeException(
+            throw new AuthenticationException(
                     "User with username " + dto.getUsername() + " already exists"
             );
         }
 
         if (userRepository.existsByEmail(dto.getEmail())) {
-            throw new RuntimeException(
+            throw new AuthenticationException(
                     "User with email " + dto.getEmail() + " already exists"
             );
         }
@@ -54,10 +55,10 @@ public class AuthServiceImpl implements AuthService {
     @Override
     public void login(LoginDTO dto) {
         User user = userRepository.findByUsername(dto.getUsername())
-                .orElseThrow(() -> new RuntimeException("Invalid username"
+                .orElseThrow(() -> new AuthenticationException("Invalid username"
                 ));
         if (user.isDeleted()) {
-            throw new RuntimeException("User account is deleted");
+            throw new AuthenticationException("User account is deleted");
         }
 
         boolean passwordMatches = passwordEncoder.matches(
@@ -66,7 +67,7 @@ public class AuthServiceImpl implements AuthService {
         );
 
         if (!passwordMatches) {
-            throw new RuntimeException("Invalid password");
+            throw new AuthenticationException("Invalid password");
         }
 
         userContext.setCurrentUser(user);
