@@ -2,9 +2,12 @@ package com.example.hotelbooking.serviceImpl;
 
 import com.example.hotelbooking.dto.UserResponseDTO;
 import com.example.hotelbooking.entity.User;
+import com.example.hotelbooking.enums.AuditAction;
 import com.example.hotelbooking.enums.UserRole;
 import com.example.hotelbooking.mapper.UserMapper;
 import com.example.hotelbooking.repository.UserRepository;
+import com.example.hotelbooking.security.UserContext;
+import com.example.hotelbooking.service.AuditService;
 import com.example.hotelbooking.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -17,6 +20,8 @@ public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final AuditService auditService;
+    private final UserContext userContext;
 
     @Override
     public Page<UserResponseDTO> getUsers(int page, int size) {
@@ -33,14 +38,27 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public void changeRole(String userId, UserRole role) {
+    public void changeRole(String userId, UserRole newRole) {
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new RuntimeException("User with id " + userId + " not found"));
 
-        user.setRole(role);
+        UserRole oldRole = user.getRole();
+
+        user.setRole(newRole);
 
         userRepository.save(user);
+
+        auditService.log(
+                AuditAction.CHANGE_ROLE,
+                user.getId(),
+                String.format(
+                        "User %s role changed from %s to %s",
+                        userContext.getCurrentUser().getUsername(),
+                        oldRole,
+                        newRole
+                )
+        );
     }
 
     @Override

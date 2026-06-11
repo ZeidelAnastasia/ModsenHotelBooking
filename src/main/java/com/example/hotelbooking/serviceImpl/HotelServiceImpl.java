@@ -3,8 +3,11 @@ package com.example.hotelbooking.serviceImpl;
 import com.example.hotelbooking.dto.HotelRequestDTO;
 import com.example.hotelbooking.dto.HotelResponseDTO;
 import com.example.hotelbooking.entity.Hotel;
+import com.example.hotelbooking.enums.AuditAction;
 import com.example.hotelbooking.mapper.HotelMapper;
 import com.example.hotelbooking.repository.HotelRepository;
+import com.example.hotelbooking.security.UserContext;
+import com.example.hotelbooking.service.AuditService;
 import com.example.hotelbooking.service.HotelService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -19,6 +22,8 @@ public class HotelServiceImpl implements HotelService {
 
     private final HotelRepository hotelRepository;
     private final HotelMapper hotelMapper;
+    private final AuditService auditService;
+    private final UserContext userContext;
 
     @Override
     public HotelResponseDTO createHotel(HotelRequestDTO dto) {
@@ -81,6 +86,16 @@ public class HotelServiceImpl implements HotelService {
         hotel.setDeleted(true);
 
         hotelRepository.save(hotel);
+
+        auditService.log(
+                AuditAction.DELETE_HOTEL,
+                userContext.getCurrentUser().getUsername(),
+                String.format(
+                        "Hotel '%s' in %s was deleted",
+                        hotel.getName(),
+                        hotel.getCity()
+                )
+        );
     }
 
     @Override
