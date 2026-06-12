@@ -15,6 +15,6 @@ public interface BookingMapper {
     @Mapping(target = "userId", ignore = true)
     @Mapping(target = "totalPrice", ignore = true)
     @Mapping(target = "status", ignore = true)
-    @Mapping(target = "deleted", ignore = true)
+    @Mapping(target = "isDeleted", ignore = true)
     Booking toEntity(BookingRequestDTO dto);
 }
