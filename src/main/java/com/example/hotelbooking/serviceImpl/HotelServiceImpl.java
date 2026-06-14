@@ -9,8 +9,10 @@ import com.example.hotelbooking.enums.UserRole;
 import com.example.hotelbooking.exception.AccessDeniedException;
 import com.example.hotelbooking.exception.HotelBookingException;
 import com.example.hotelbooking.exception.HotelNotFoundException;
+import com.example.hotelbooking.exception.UserNotFoundException;
 import com.example.hotelbooking.mapper.HotelMapper;
 import com.example.hotelbooking.repository.HotelRepository;
+import com.example.hotelbooking.repository.UserRepository;
 import com.example.hotelbooking.security.UserContext;
 import com.example.hotelbooking.service.AuditService;
 import com.example.hotelbooking.service.HotelService;
@@ -29,6 +31,7 @@ public class HotelServiceImpl implements HotelService {
     private final HotelMapper hotelMapper;
     private final AuditService auditService;
     private final UserContext userContext;
+    private final UserRepository userRepository;
 
     @Override
     public HotelResponseDTO createHotel(HotelRequestDTO dto) {
@@ -133,7 +136,8 @@ public class HotelServiceImpl implements HotelService {
 
         auditService.log(
                 AuditAction.DELETE_HOTEL,
-                userContext.getCurrentUser().getUsername(),
+                userRepository.findById(userContext.getCurrentUser().getUsername())
+                        .orElseThrow(() -> new HotelBookingException("User not found")),
                 String.format(
                         "Hotel '%s' in %s was deleted",
                         hotel.getName(),

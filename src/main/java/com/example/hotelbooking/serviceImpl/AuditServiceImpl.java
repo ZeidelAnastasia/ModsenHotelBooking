@@ -1,6 +1,7 @@
 package com.example.hotelbooking.serviceImpl;
 
 import com.example.hotelbooking.entity.AuditLog;
+import com.example.hotelbooking.entity.User;
 import com.example.hotelbooking.enums.AuditAction;
 import com.example.hotelbooking.repository.AuditLogRepository;
 import com.example.hotelbooking.service.AuditService;
@@ -17,11 +18,11 @@ public class AuditServiceImpl implements AuditService {
     private final AuditLogRepository auditLogRepository;
 
     @Override
-    public void log(AuditAction action, String performedBy, String details) {
+    public void log(AuditAction action, User user, String details) {
 
         AuditLog log = AuditLog.builder()
                 .action(action)
-                .performedBy(performedBy)
+                .performedBy(user)
                 .details(details)
                 .createdAt(LocalDateTime.now())
                 .build();
