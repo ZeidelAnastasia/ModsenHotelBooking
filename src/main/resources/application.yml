@@ -1,5 +1,5 @@
 spring:
   data:
     mongodb:
-      uri: mongodb://localhost:27017/hotel_booking
+      uri: mongodb://admin:admin@localhost:27017/hotel_booking?authSource=admin
       auto-index-creation: true
