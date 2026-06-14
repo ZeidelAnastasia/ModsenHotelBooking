@@ -173,22 +173,26 @@ public class RoomServiceImpl implements RoomService {
     }
 
     @Override
-    public Page<RoomResponseDTO> filterRooms(RoomType roomType, Integer capacity, BigDecimal minPrice, BigDecimal maxPrice, int page, int size) {
+    public Page<RoomResponseDTO> filterRooms(
+            RoomType roomType,
+            Integer capacity,
+            BigDecimal minPrice,
+            BigDecimal maxPrice,
+            String amenity,
+            int page,
+            int size
+    ) {
 
         Query query = new Query();
 
-        query.addCriteria(Criteria.where("isDeleted").is(false)
-        );
+        query.addCriteria(Criteria.where("isDeleted").is(false));
 
         if (roomType != null) {
-            query.addCriteria(Criteria.where("roomType").is(roomType)
-            );
+            query.addCriteria(Criteria.where("roomType").is(roomType));
         }
 
         if (capacity != null) {
-            query.addCriteria(
-                    Criteria.where("capacity").gte(capacity)
-            );
+            query.addCriteria(Criteria.where("capacity").gte(capacity));
         }
 
         if (minPrice != null || maxPrice != null) {
@@ -206,60 +210,26 @@ public class RoomServiceImpl implements RoomService {
             query.addCriteria(priceCriteria);
         }
 
+        if (amenity != null && !amenity.isBlank()) {
+
+            query.addCriteria(
+                    Criteria.where("amenities").regex(amenity, "i")
+            );
+        }
+
         long total = mongoTemplate.count(query, Room.class);
 
         Pageable pageable = PageRequest.of(page, size);
 
         query.with(pageable);
 
-        List<RoomResponseDTO> rooms = mongoTemplate.find(query, Room.class)
-                .stream().map(roomMapper::toDto).toList();
+        List<RoomResponseDTO> rooms = mongoTemplate
+                .find(query, Room.class)
+                .stream()
+                .map(roomMapper::toDto)
+                .toList();
 
         return new PageImpl<>(rooms, pageable, total);
-    }
-
-    @Override
-    public Page<RoomResponseDTO> searchByAmenity(
-            String amenity,
-            int page,
-            int size
-    ) {
-
-        Query query = new Query();
-
-        query.addCriteria(
-                Criteria.where("isDeleted").is(false)
-        );
-
-        query.addCriteria(
-                Criteria.where("amenities").regex(amenity, "i")
-        );
-
-        long total =
-                mongoTemplate.count(
-                        query,
-                        Room.class
-                );
-
-        Pageable pageable =
-                PageRequest.of(page, size);
-
-        query.with(pageable);
-
-        List<RoomResponseDTO> rooms =
-                mongoTemplate.find(
-                                query,
-                                Room.class
-                        )
-                        .stream()
-                        .map(roomMapper::toDto)
-                        .toList();
-
-        return new PageImpl<>(
-                rooms,
-                pageable,
-                total
-        );
     }
 
     @Override

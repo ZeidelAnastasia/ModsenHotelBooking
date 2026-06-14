@@ -29,11 +29,6 @@ public interface RoomService {
             Integer capacity,
             BigDecimal minPrice,
             BigDecimal maxPrice,
-            int page,
-            int size
-    );
-
-    Page<RoomResponseDTO> searchByAmenity(
             String amenity,
             int page,
             int size
