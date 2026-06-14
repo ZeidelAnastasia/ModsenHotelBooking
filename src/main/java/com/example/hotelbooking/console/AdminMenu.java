@@ -14,6 +14,7 @@ public class AdminMenu {
 
     private final UserMenu userMenu;
     private final HotelMenu hotelMenu;
+    private final ManagerRoomMenu managerRoomMenu;
 
     private final Scanner scanner = new Scanner(System.in);
 
@@ -26,6 +27,7 @@ public class AdminMenu {
                 System.out.println("\n===== ADMIN MENU =====");
                 System.out.println("1. User Management");
                 System.out.println("2. Hotel Management");
+                System.out.println("3. Room Management");
                 System.out.println("0. Logout");
 
                 int choice = Integer.parseInt(scanner.nextLine());
@@ -35,6 +37,8 @@ public class AdminMenu {
                     case 1 -> userMenu.start();
 
                     case 2 -> hotelMenu.start();
+
+                    case 3 -> managerRoomMenu.start();
 
                     case 0 -> {
                         authService.logout();
