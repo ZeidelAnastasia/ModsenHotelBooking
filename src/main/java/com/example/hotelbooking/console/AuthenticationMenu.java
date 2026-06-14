@@ -2,7 +2,6 @@ package com.example.hotelbooking.console;
 
 import com.example.hotelbooking.dto.LoginDTO;
 import com.example.hotelbooking.dto.UserRequestDTO;
-import com.example.hotelbooking.entity.User;
 import com.example.hotelbooking.exception.HotelBookingException;
 import com.example.hotelbooking.service.AuthService;
 import lombok.RequiredArgsConstructor;
@@ -56,9 +55,7 @@ public class AuthenticationMenu {
 
             } catch (Exception ex) {
 
-                System.out.println(
-                        "Unexpected error occurred"
-                );
+                System.out.println("Unexpected error occurred");
             }
         }
     }

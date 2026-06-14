@@ -46,9 +46,7 @@ public class MainMenu {
 
             } catch (Exception ex) {
 
-                System.out.println(
-                        "Unexpected error occurred"
-                );
+                System.out.println("Unexpected error occurred");
             }
         }
     }
@@ -63,8 +61,7 @@ public class MainMenu {
 
             case CUSTOMER -> customerMenu.start();
 
-            default -> throw new HotelBookingException("Unsupported role: " + role
-            );
+            default -> throw new HotelBookingException("Unsupported role: " + role);
         }
     }
 }
