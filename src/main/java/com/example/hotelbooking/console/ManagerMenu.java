@@ -13,7 +13,7 @@ public class ManagerMenu {
     private final AuthService authService;
 
     private final HotelMenu hotelMenu;
-    private final RoomMenu roomMenu;
+    private final ManagerRoomMenu managerRoomMenu;
     private final BookingMenu bookingMenu;
     private final CancellationRequestMenu cancellationRequestMenu;
 
@@ -41,7 +41,7 @@ public class ManagerMenu {
 
                     case 1 -> hotelMenu.start();
 
-                    case 2 -> roomMenu.start();
+                    case 2 -> managerRoomMenu.start();
 
                     case 3 -> bookingMenu.managerMenu();
 

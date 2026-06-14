@@ -7,6 +7,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.Scanner;
 
 @RequiredArgsConstructor
@@ -68,6 +69,13 @@ public abstract class BaseRoomMenu {
 
         Page<RoomResponseDTO> result;
 
+        System.out.print("Amenity (empty = skip): ");
+        String amenity = scanner.nextLine();
+
+        if (amenity.isBlank()) {
+            amenity = null;
+        }
+
         System.out.print("Page: ");
         int page = Integer.parseInt(scanner.nextLine());
 
@@ -79,9 +87,36 @@ public abstract class BaseRoomMenu {
                 capacity,
                 minPrice,
                 maxPrice,
+                amenity,
                 page,
                 size
         );
+
+        printRooms(result);
+    }
+
+    protected void findAvailableRooms() {
+
+        System.out.print("Check-in date (yyyy-mm-dd): ");
+        LocalDate checkIn = LocalDate.parse(scanner.nextLine());
+
+        System.out.print("Check-out date (yyyy-mm-dd): ");
+        LocalDate checkOut = LocalDate.parse(scanner.nextLine());
+
+        System.out.print("Page: ");
+        int page = Integer.parseInt(scanner.nextLine());
+
+        System.out.print("Size: ");
+        int size = Integer.parseInt(scanner.nextLine());
+
+        Page<RoomResponseDTO> rooms = roomService.findAvailableRooms(
+                checkIn,
+                checkOut,
+                page,
+                size
+        );
+
+        printRooms(rooms);
     }
 
     protected void printRooms(Page<RoomResponseDTO> rooms) {
