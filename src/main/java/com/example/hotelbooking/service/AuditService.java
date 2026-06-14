@@ -1,6 +1,7 @@
 package com.example.hotelbooking.service;
 
 import com.example.hotelbooking.entity.AuditLog;
+import com.example.hotelbooking.entity.User;
 import com.example.hotelbooking.enums.AuditAction;
 
 import java.util.List;
@@ -9,7 +10,7 @@ public interface AuditService {
 
     void log(
             AuditAction action,
-            String performedBy,
+            User user,
             String details
     );
 

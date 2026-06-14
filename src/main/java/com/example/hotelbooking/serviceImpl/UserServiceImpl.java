@@ -52,7 +52,7 @@ public class UserServiceImpl implements UserService {
 
         auditService.log(
                 AuditAction.CHANGE_ROLE,
-                user.getId(),
+                user,
                 String.format(
                         "User %s role changed from %s to %s",
                         userContext.getCurrentUser().getUsername(),
