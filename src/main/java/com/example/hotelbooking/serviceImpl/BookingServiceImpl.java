@@ -18,6 +18,9 @@ import com.example.hotelbooking.service.BookingService;
 import com.example.hotelbooking.service.CancellationRequestService;
 import com.example.hotelbooking.service.LoyaltyService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -106,34 +109,79 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
-    public List<BookingResponseDTO> getMyBookings() {
+    public Page<BookingResponseDTO> getMyBookings(
+            int page,
+            int size
+    ) {
 
         User currentUser = userContext.getCurrentUser();
 
-        return bookingRepository.findByUserId(currentUser.getId())
-                .stream().map(bookingMapper::toDto).toList();
+        Pageable pageable = PageRequest.of(page, size);
+
+        return bookingRepository.findByUserId(
+                currentUser.getId(),
+                pageable
+        ).map(bookingMapper::toDto);
     }
 
     @Override
-    public List<BookingResponseDTO> getManagerBookings() {
+    public Page<BookingResponseDTO> getManagerBookings(
+            int page,
+            int size
+    ) {
 
         User currentUser = userContext.getCurrentUser();
 
-        List<String> managerHotelIds = hotelRepository.findByManagerId(
-                currentUser.getId(),
-                Pageable.unpaged()
-        ).getContent().stream().map(Hotel::getId).toList();
+        List<String> managerHotelIds =
+                hotelRepository.findByManagerId(
+                                currentUser.getId(),
+                                Pageable.unpaged()
+                        )
+                        .getContent()
+                        .stream()
+                        .map(Hotel::getId)
+                        .toList();
 
-        List<String> roomIds = roomRepository.findAll()
-                .stream()
-                .filter(room -> managerHotelIds.contains(room.getHotelId()))
-                .map(Room::getId).toList();
+        List<String> roomIds =
+                roomRepository.findAll()
+                        .stream()
+                        .filter(room ->
+                                managerHotelIds.contains(
+                                        room.getHotelId()
+                                )
+                        )
+                        .map(Room::getId)
+                        .toList();
 
-        return bookingRepository.findAll()
-                .stream()
-                .filter(booking -> roomIds.contains(booking.getRoomId()))
-                .map(bookingMapper::toDto)
-                .toList();
+        List<BookingResponseDTO> bookings =
+                bookingRepository.findAll()
+                        .stream()
+                        .filter(booking ->
+                                roomIds.contains(
+                                        booking.getRoomId()
+                                )
+                        )
+                        .map(bookingMapper::toDto)
+                        .toList();
+
+        Pageable pageable = PageRequest.of(page, size);
+
+        int start = (int) pageable.getOffset();
+
+        int end = Math.min(
+                start + pageable.getPageSize(),
+                bookings.size()
+        );
+
+        List<BookingResponseDTO> pageContent = start >= bookings.size()
+                ? List.of()
+                : bookings.subList(start, end);
+
+        return new PageImpl<>(
+                pageContent,
+                pageable,
+                bookings.size()
+        );
     }
 
     @Override

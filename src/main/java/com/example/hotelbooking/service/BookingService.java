@@ -2,6 +2,7 @@ package com.example.hotelbooking.service;
 
 import com.example.hotelbooking.dto.BookingRequestDTO;
 import com.example.hotelbooking.dto.BookingResponseDTO;
+import org.springframework.data.domain.Page;
 
 import java.util.List;
 
@@ -11,9 +12,15 @@ public interface BookingService {
 
     void requestCancellation(String bookingId);
 
-    List<BookingResponseDTO> getMyBookings();
+    Page<BookingResponseDTO> getMyBookings(
+            int page,
+            int size
+    );
 
-    List<BookingResponseDTO> getManagerBookings();
+    Page<BookingResponseDTO> getManagerBookings(
+            int page,
+            int size
+    );
 
     void confirmBooking(String bookingId);
 

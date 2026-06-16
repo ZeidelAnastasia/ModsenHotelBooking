@@ -4,6 +4,7 @@ import com.example.hotelbooking.dto.BookingRequestDTO;
 import com.example.hotelbooking.dto.BookingResponseDTO;
 import com.example.hotelbooking.service.BookingService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
 import org.springframework.stereotype.Component;
 
 import java.time.LocalDate;
@@ -114,7 +115,13 @@ public class BookingMenu {
 
     private void showMyBookings() {
 
-        List<BookingResponseDTO> bookings = bookingService.getMyBookings();
+        System.out.print("Page: ");
+        int page = Integer.parseInt(scanner.nextLine());
+
+        System.out.print("Size: ");
+        int size = Integer.parseInt(scanner.nextLine());
+
+        Page<BookingResponseDTO> bookings = bookingService.getMyBookings(page, size);
 
         if (bookings.isEmpty()) {
             System.out.println("No bookings found.");
@@ -136,8 +143,13 @@ public class BookingMenu {
 
     private void showManagerBookings() {
 
-        List<BookingResponseDTO> bookings =
-                bookingService.getManagerBookings();
+        System.out.print("Page: ");
+        int page = Integer.parseInt(scanner.nextLine());
+
+        System.out.print("Size: ");
+        int size = Integer.parseInt(scanner.nextLine());
+
+        Page<BookingResponseDTO> bookings = bookingService.getManagerBookings(page, size);
 
         if (bookings.isEmpty()) {
             System.out.println("No bookings found.");
