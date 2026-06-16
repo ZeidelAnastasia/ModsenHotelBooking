@@ -1,7 +1,7 @@
 package com.example.hotelbooking.console;
 
 import com.example.hotelbooking.dto.UserResponseDTO;
-import com.example.hotelbooking.enums.UserRole;
+import com.example.hotelbooking.entity.enums.UserRole;
 import com.example.hotelbooking.exception.AccessDeniedException;
 import com.example.hotelbooking.service.UserService;
 import lombok.RequiredArgsConstructor;
@@ -68,10 +68,10 @@ public class UserMenu {
         users.getContent().forEach(user ->
                 System.out.printf(
                         "ID=%s | Username=%s | Email=%s | Role=%s%n",
-                        user.getId(),
-                        user.getUsername(),
-                        user.getEmail(),
-                        user.getRole()
+                        user.id(),
+                        user.username(),
+                        user.email(),
+                        user.role()
                 ));
 
         System.out.println(

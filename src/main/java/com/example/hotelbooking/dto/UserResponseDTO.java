@@ -1,23 +1,15 @@
 package com.example.hotelbooking.dto;
 
-import com.example.hotelbooking.enums.UserRole;
-import lombok.Data;
+import com.example.hotelbooking.entity.enums.UserRole;
 
 import java.time.LocalDateTime;
-import java.util.UUID;
 
-@Data
-public class UserResponseDTO {
-
-    private String id;
-
-    private String username;
-
-    private String email;
-
-    private UserRole role;
-
-    private boolean deleted;
-
-    private LocalDateTime createdAt;
+public record UserResponseDTO(
+        String id,
+        String username,
+        String email,
+        UserRole role,
+        boolean deleted,
+        LocalDateTime createdAt
+) {
 }

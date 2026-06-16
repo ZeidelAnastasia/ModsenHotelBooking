@@ -2,7 +2,7 @@ package com.example.hotelbooking.serviceImpl;
 
 import com.example.hotelbooking.entity.AuditLog;
 import com.example.hotelbooking.entity.User;
-import com.example.hotelbooking.enums.AuditAction;
+import com.example.hotelbooking.entity.enums.AuditAction;
 import com.example.hotelbooking.repository.AuditLogRepository;
 import com.example.hotelbooking.service.AuditService;
 import lombok.RequiredArgsConstructor;

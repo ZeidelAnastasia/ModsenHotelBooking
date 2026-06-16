@@ -68,9 +68,10 @@ public class AuthenticationMenu {
         System.out.println("Password: ");
         String password = scanner.nextLine();
 
-        LoginDTO loginDTO = new LoginDTO();
-        loginDTO.setUsername(username);
-        loginDTO.setPassword(password);
+        LoginDTO loginDTO = new LoginDTO(
+                username,
+                password
+        );
 
         authService.login(loginDTO);
 
@@ -88,10 +89,11 @@ public class AuthenticationMenu {
         System.out.print("Password: ");
         String password = scanner.nextLine();
 
-        UserRequestDTO dto = new UserRequestDTO();
-        dto.setUsername(username);
-        dto.setEmail(email);
-        dto.setPassword(password);
+        UserRequestDTO dto = new UserRequestDTO(
+                username,
+                email,
+                password
+        );
 
         authService.register(dto);
 

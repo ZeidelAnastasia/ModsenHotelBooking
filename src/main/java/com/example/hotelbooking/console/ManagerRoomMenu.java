@@ -2,7 +2,7 @@ package com.example.hotelbooking.console;
 
 import com.example.hotelbooking.dto.RoomRequestDTO;
 import com.example.hotelbooking.dto.RoomResponseDTO;
-import com.example.hotelbooking.enums.RoomType;
+import com.example.hotelbooking.entity.enums.RoomType;
 import com.example.hotelbooking.exception.HotelBookingException;
 import com.example.hotelbooking.service.RoomService;
 import org.springframework.stereotype.Component;
@@ -59,21 +59,17 @@ public class ManagerRoomMenu extends BaseRoomMenu {
 
     private void createRoom() {
 
-        RoomRequestDTO dto = new RoomRequestDTO();
-
         System.out.print("Hotel ID: ");
-        dto.setHotelId(scanner.nextLine());
-
-        dto.setRoomType(readRoomType());
+        String hotelId = scanner.nextLine();
 
         System.out.print("Price per night: ");
-        dto.setPricePerNight(new BigDecimal(scanner.nextLine()));
+        BigDecimal pricePerNight = new BigDecimal(scanner.nextLine());
 
         System.out.print("Capacity: ");
-        dto.setCapacity(Integer.parseInt(scanner.nextLine()));
+        Integer capacity = Integer.parseInt(scanner.nextLine());
 
         System.out.print("Description: ");
-        dto.setDescription(scanner.nextLine());
+        String description = scanner.nextLine();
 
         System.out.print("Amenities (comma separated): ");
         List<String> amenities =
@@ -81,14 +77,22 @@ public class ManagerRoomMenu extends BaseRoomMenu {
                         .map(String::trim)
                         .toList();
 
-        dto.setAmenities(amenities);
-
         System.out.print("Area: ");
-        dto.setArea(Double.parseDouble(scanner.nextLine()));
+        Double area = Double.parseDouble(scanner.nextLine());
+
+        RoomRequestDTO dto = new RoomRequestDTO(
+                hotelId,
+                readRoomType(),
+                pricePerNight,
+                capacity,
+                description,
+                amenities,
+                area
+        );
 
         RoomResponseDTO room = roomService.createRoom(dto);
 
-        System.out.println("Room created. ID = " + room.getId());
+        System.out.println("Room created. ID = " + room.id());
     }
 
     private void updateRoom() {
@@ -96,31 +100,36 @@ public class ManagerRoomMenu extends BaseRoomMenu {
         System.out.print("Room ID: ");
         String roomId = scanner.nextLine();
 
-        RoomRequestDTO dto = new RoomRequestDTO();
-
         System.out.print("Hotel ID: ");
-        dto.setHotelId(scanner.nextLine());
-
-        dto.setRoomType(readRoomType());
+        String hotelId = scanner.nextLine();
 
         System.out.print("Price per night: ");
-        dto.setPricePerNight(new BigDecimal(scanner.nextLine()));
+        BigDecimal pricePerNight = new BigDecimal(scanner.nextLine());
 
         System.out.print("Capacity: ");
-        dto.setCapacity(Integer.parseInt(scanner.nextLine()));
+        Integer capacity = Integer.parseInt(scanner.nextLine());
 
         System.out.print("Description: ");
-        dto.setDescription(scanner.nextLine());
+        String description = scanner.nextLine();
 
         System.out.print("Amenities (comma separated): ");
-        dto.setAmenities(
+        List<String> amenities =
                 Arrays.stream(scanner.nextLine().split(","))
                         .map(String::trim)
-                        .toList()
-        );
+                        .toList();
 
         System.out.print("Area: ");
-        dto.setArea(Double.parseDouble(scanner.nextLine()));
+        Double area = Double.parseDouble(scanner.nextLine());
+
+        RoomRequestDTO dto = new RoomRequestDTO(
+                hotelId,
+                readRoomType(),
+                pricePerNight,
+                capacity,
+                description,
+                amenities,
+                area
+        );
 
         roomService.updateRoom(roomId, dto);
 

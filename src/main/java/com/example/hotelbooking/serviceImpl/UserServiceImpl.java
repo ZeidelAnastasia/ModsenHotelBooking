@@ -2,8 +2,8 @@ package com.example.hotelbooking.serviceImpl;
 
 import com.example.hotelbooking.dto.UserResponseDTO;
 import com.example.hotelbooking.entity.User;
-import com.example.hotelbooking.enums.AuditAction;
-import com.example.hotelbooking.enums.UserRole;
+import com.example.hotelbooking.entity.enums.AuditAction;
+import com.example.hotelbooking.entity.enums.UserRole;
 import com.example.hotelbooking.exception.AccessDeniedException;
 import com.example.hotelbooking.exception.UserNotFoundException;
 import com.example.hotelbooking.mapper.UserMapper;

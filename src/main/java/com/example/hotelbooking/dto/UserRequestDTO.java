@@ -2,17 +2,19 @@ package com.example.hotelbooking.dto;
 
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
-import lombok.Data;
+import jakarta.validation.constraints.Size;
 
-@Data
-public class UserRequestDTO {
+public record UserRequestDTO(
 
-    @NotBlank
-    private String username;
+        @NotBlank(message = "Username cannot be empty")
+        String username,
 
-    @Email
-    private String email;
+        @Email(message = "Invalid email format")
+        @NotBlank(message = "Email cannot be empty")
+        String email,
 
-    @NotBlank
-    private String password;
+        @NotBlank(message = "Password cannot be empty")
+        @Size(min = 4)
+        String password
+) {
 }

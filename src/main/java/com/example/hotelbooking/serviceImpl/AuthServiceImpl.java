@@ -4,7 +4,7 @@ import com.example.hotelbooking.dto.LoginDTO;
 import com.example.hotelbooking.dto.UserRequestDTO;
 import com.example.hotelbooking.dto.UserResponseDTO;
 import com.example.hotelbooking.entity.User;
-import com.example.hotelbooking.enums.UserRole;
+import com.example.hotelbooking.entity.enums.UserRole;
 import com.example.hotelbooking.exception.AuthenticationException;
 import com.example.hotelbooking.mapper.UserMapper;
 import com.example.hotelbooking.repository.UserRepository;
@@ -26,22 +26,22 @@ public class AuthServiceImpl implements AuthService {
     private final UserContext userContext;
 
     public UserResponseDTO register(UserRequestDTO dto){
-        if (userRepository.existsByUsername(dto.getUsername())) {
+        if (userRepository.existsByUsername(dto.username())) {
             throw new AuthenticationException(
-                    "User with username " + dto.getUsername() + " already exists"
+                    "User with username " + dto.username() + " already exists"
             );
         }
 
-        if (userRepository.existsByEmail(dto.getEmail())) {
+        if (userRepository.existsByEmail(dto.email())) {
             throw new AuthenticationException(
-                    "User with email " + dto.getEmail() + " already exists"
+                    "User with email " + dto.email() + " already exists"
             );
         }
 
         User user = User.builder()
-                .username(dto.getUsername())
-                .email(dto.getEmail())
-                .passwordHash(passwordEncoder.encode(dto.getPassword()))
+                .username(dto.username())
+                .email(dto.email())
+                .passwordHash(passwordEncoder.encode(dto.password()))
                 .role(UserRole.CUSTOMER)
                 .isDeleted(false)
                 .createdAt(LocalDateTime.now())
@@ -54,7 +54,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public void login(LoginDTO dto) {
-        User user = userRepository.findByUsername(dto.getUsername())
+        User user = userRepository.findByUsername(dto.username())
                 .orElseThrow(() -> new AuthenticationException("Invalid username"
                 ));
         if (user.isDeleted()) {
@@ -62,7 +62,7 @@ public class AuthServiceImpl implements AuthService {
         }
 
         boolean passwordMatches = passwordEncoder.matches(
-                dto.getPassword(),
+                dto.password(),
                 user.getPasswordHash()
         );
 

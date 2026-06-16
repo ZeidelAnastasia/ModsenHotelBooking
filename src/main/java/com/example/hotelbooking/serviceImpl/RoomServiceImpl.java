@@ -6,9 +6,9 @@ import com.example.hotelbooking.entity.Booking;
 import com.example.hotelbooking.entity.Hotel;
 import com.example.hotelbooking.entity.Room;
 import com.example.hotelbooking.entity.User;
-import com.example.hotelbooking.enums.BookingStatus;
-import com.example.hotelbooking.enums.RoomType;
-import com.example.hotelbooking.enums.UserRole;
+import com.example.hotelbooking.entity.enums.BookingStatus;
+import com.example.hotelbooking.entity.enums.RoomType;
+import com.example.hotelbooking.entity.enums.UserRole;
 import com.example.hotelbooking.exception.AccessDeniedException;
 import com.example.hotelbooking.exception.HotelNotFoundException;
 import com.example.hotelbooking.exception.RoomNotFoundException;
@@ -53,8 +53,8 @@ public class RoomServiceImpl implements RoomService {
             throw new AccessDeniedException("Access denied");
         }
 
-        Hotel hotel = hotelRepository.findById(dto.getHotelId())
-                .orElseThrow(() -> new HotelNotFoundException(dto.getHotelId()));
+        Hotel hotel = hotelRepository.findById(dto.hotelId())
+                .orElseThrow(() -> new HotelNotFoundException(dto.hotelId()));
 
         User currentUser = userContext.getCurrentUser();
 
@@ -65,13 +65,13 @@ public class RoomServiceImpl implements RoomService {
         }
 
         Room room = Room.builder()
-                .hotelId(dto.getHotelId())
-                .roomType(dto.getRoomType())
-                .pricePerNight(dto.getPricePerNight())
-                .capacity(dto.getCapacity())
-                .description(dto.getDescription())
-                .amenities(dto.getAmenities())
-                .area(dto.getArea())
+                .hotelId(dto.hotelId())
+                .roomType(dto.roomType())
+                .pricePerNight(dto.pricePerNight())
+                .capacity(dto.capacity())
+                .description(dto.description())
+                .amenities(dto.amenities())
+                .area(dto.area())
                 .build();
 
         Room savedRoom = roomRepository.save(room);
@@ -89,8 +89,8 @@ public class RoomServiceImpl implements RoomService {
             throw new AccessDeniedException("Access denied");
         }
 
-        Hotel hotel = hotelRepository.findById(dto.getHotelId())
-                .orElseThrow(() -> new HotelNotFoundException(dto.getHotelId()));
+        Hotel hotel = hotelRepository.findById(dto.hotelId())
+                .orElseThrow(() -> new HotelNotFoundException(dto.hotelId()));
 
         User currentUser =
                 userContext.getCurrentUser();
@@ -104,13 +104,13 @@ public class RoomServiceImpl implements RoomService {
         Room room = roomRepository.findById(roomId)
                 .orElseThrow(()-> new RoomNotFoundException(roomId));
 
-        room.setHotelId(dto.getHotelId());
-        room.setRoomType(dto.getRoomType());
-        room.setPricePerNight(dto.getPricePerNight());
-        room.setCapacity(dto.getCapacity());
-        room.setDescription(dto.getDescription());
-        room.setAmenities(dto.getAmenities());
-        room.setArea(dto.getArea());
+        room.setHotelId(dto.hotelId());
+        room.setRoomType(dto.roomType());
+        room.setPricePerNight(dto.pricePerNight());
+        room.setCapacity(dto.capacity());
+        room.setDescription(dto.description());
+        room.setAmenities(dto.amenities());
+        room.setArea(dto.area());
 
         Room updatedRoom = roomRepository.save(room);
 

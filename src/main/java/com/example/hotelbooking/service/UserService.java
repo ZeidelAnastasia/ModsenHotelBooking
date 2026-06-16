@@ -1,7 +1,7 @@
 package com.example.hotelbooking.service;
 
 import com.example.hotelbooking.dto.UserResponseDTO;
-import com.example.hotelbooking.enums.UserRole;
+import com.example.hotelbooking.entity.enums.UserRole;
 import org.springframework.data.domain.Page;
 
 public interface UserService {

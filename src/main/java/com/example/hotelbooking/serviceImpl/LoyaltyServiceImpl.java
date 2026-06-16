@@ -2,7 +2,7 @@ package com.example.hotelbooking.serviceImpl;
 
 import com.example.hotelbooking.dto.LoyaltyResponseDTO;
 import com.example.hotelbooking.entity.LoyaltyProgram;
-import com.example.hotelbooking.enums.LoyaltyTier;
+import com.example.hotelbooking.entity.enums.LoyaltyTier;
 import com.example.hotelbooking.exception.HotelBookingException;
 import com.example.hotelbooking.loyaltyStrategy.LoyaltyDiscountStrategy;
 import com.example.hotelbooking.mapper.LoyaltyMapper;

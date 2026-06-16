@@ -1,7 +1,7 @@
 package com.example.hotelbooking.console;
 
 import com.example.hotelbooking.entity.User;
-import com.example.hotelbooking.enums.UserRole;
+import com.example.hotelbooking.entity.enums.UserRole;
 import com.example.hotelbooking.exception.HotelBookingException;
 import com.example.hotelbooking.security.UserContext;
 import lombok.RequiredArgsConstructor;

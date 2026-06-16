@@ -4,12 +4,11 @@ import com.example.hotelbooking.dto.HotelRequestDTO;
 import com.example.hotelbooking.dto.HotelResponseDTO;
 import com.example.hotelbooking.entity.Hotel;
 import com.example.hotelbooking.entity.User;
-import com.example.hotelbooking.enums.AuditAction;
-import com.example.hotelbooking.enums.UserRole;
+import com.example.hotelbooking.entity.enums.AuditAction;
+import com.example.hotelbooking.entity.enums.UserRole;
 import com.example.hotelbooking.exception.AccessDeniedException;
 import com.example.hotelbooking.exception.HotelBookingException;
 import com.example.hotelbooking.exception.HotelNotFoundException;
-import com.example.hotelbooking.exception.UserNotFoundException;
 import com.example.hotelbooking.mapper.HotelMapper;
 import com.example.hotelbooking.repository.HotelRepository;
 import com.example.hotelbooking.repository.UserRepository;
@@ -43,18 +42,18 @@ public class HotelServiceImpl implements HotelService {
             throw new AccessDeniedException("Access denied");
         }
 
-        if(hotelRepository.existsByNameAndCity(dto.getName(), dto.getCity())) {
-            throw new HotelBookingException("Hotel with name '" + dto.getName() +
-                    "' already exists in city '" + dto.getCity() + "'"
+        if(hotelRepository.existsByNameAndCity(dto.name(), dto.city())) {
+            throw new HotelBookingException("Hotel with name '" + dto.name() +
+                    "' already exists in city '" + dto.city() + "'"
             );
         }
 
         Hotel hotel = Hotel.builder()
-                .name(dto.getName())
-                .city(dto.getCity())
-                .country(dto.getCountry())
-                .address(dto.getAddress())
-                .managerId(dto.getManagerId())
+                .name(dto.name())
+                .city(dto.city())
+                .country(dto.country())
+                .address(dto.address())
+                .managerId(dto.managerId())
                 .rating(0.0)
                 .isDeleted(false)
                 .build();
@@ -86,22 +85,22 @@ public class HotelServiceImpl implements HotelService {
             throw new AccessDeniedException("You can manage only your hotels");
         }
 
-        if (!hotel.getName().equals(dto.getName()) || !hotel.getCity().equals(dto.getCity())) {
+        if (!hotel.getName().equals(dto.name()) || !hotel.getCity().equals(dto.city())) {
 
             if (hotelRepository.existsByNameAndCity(
-                    dto.getName(),
-                    dto.getCity()
+                    dto.name(),
+                    dto.city()
             )) {
 
                 throw new HotelBookingException("Hotel with this name already exists in the city");
             }
         }
 
-        hotel.setName(dto.getName());
-        hotel.setCity(dto.getCity());
-        hotel.setCountry(dto.getCountry());
-        hotel.setAddress(dto.getAddress());
-        hotel.setManagerId(dto.getManagerId());
+        hotel.setName(dto.name());
+        hotel.setCity(dto.city());
+        hotel.setCountry(dto.country());
+        hotel.setAddress(dto.address());
+        hotel.setManagerId(dto.managerId());
 
         Hotel updateHotel = hotelRepository.save(hotel);
 

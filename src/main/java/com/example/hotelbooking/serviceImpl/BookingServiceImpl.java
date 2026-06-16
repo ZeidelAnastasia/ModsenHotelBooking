@@ -6,8 +6,8 @@ import com.example.hotelbooking.entity.Booking;
 import com.example.hotelbooking.entity.Hotel;
 import com.example.hotelbooking.entity.Room;
 import com.example.hotelbooking.entity.User;
-import com.example.hotelbooking.enums.BookingStatus;
-import com.example.hotelbooking.enums.UserRole;
+import com.example.hotelbooking.entity.enums.BookingStatus;
+import com.example.hotelbooking.entity.enums.UserRole;
 import com.example.hotelbooking.exception.*;
 import com.example.hotelbooking.mapper.BookingMapper;
 import com.example.hotelbooking.repository.BookingRepository;
@@ -47,8 +47,8 @@ public class BookingServiceImpl implements BookingService {
             throw new AccessDeniedException("Only customers can create bookings");
         }
 
-        Room room = roomRepository.findById(dto.getRoomId())
-                .orElseThrow(()-> new RoomNotFoundException(dto.getRoomId()));
+        Room room = roomRepository.findById(dto.roomId())
+                .orElseThrow(()-> new RoomNotFoundException(dto.roomId()));
 
         boolean hasConflict = bookingRepository.findByRoomIdAndStatusIn(
                 room.getId(),
@@ -57,8 +57,8 @@ public class BookingServiceImpl implements BookingService {
                 )
         ).stream().anyMatch(
                 booking ->
-                        dto.getCheckInDate().isBefore(booking.getCheckOutDate()) &&
-                                dto.getCheckOutDate().isAfter(booking.getCheckInDate())
+                        dto.checkInDate().isBefore(booking.getCheckOutDate()) &&
+                                dto.checkOutDate().isAfter(booking.getCheckInDate())
         );
 
         if (hasConflict){
@@ -66,8 +66,8 @@ public class BookingServiceImpl implements BookingService {
         }
 
         long nights = ChronoUnit.DAYS.between(
-                dto.getCheckInDate(),
-                dto.getCheckOutDate()
+                dto.checkInDate(),
+                dto.checkOutDate()
         );
 
         BigDecimal totalPrice = room.getPricePerNight().multiply(BigDecimal.valueOf(nights));
@@ -77,8 +77,8 @@ public class BookingServiceImpl implements BookingService {
         Booking booking = Booking.builder()
                 .userId(currentUser.getId())
                 .roomId(room.getId())
-                .checkInDate(dto.getCheckInDate())
-                .checkOutDate(dto.getCheckOutDate())
+                .checkInDate(dto.checkInDate())
+                .checkOutDate(dto.checkOutDate())
                 .totalPrice(totalPrice)
                 .status(BookingStatus.CREATED)
                 .isDeleted(false)

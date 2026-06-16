@@ -2,7 +2,7 @@ package com.example.hotelbooking.service;
 
 import com.example.hotelbooking.dto.RoomRequestDTO;
 import com.example.hotelbooking.dto.RoomResponseDTO;
-import com.example.hotelbooking.enums.RoomType;
+import com.example.hotelbooking.entity.enums.RoomType;
 import org.springframework.data.domain.Page;
 
 import java.math.BigDecimal;

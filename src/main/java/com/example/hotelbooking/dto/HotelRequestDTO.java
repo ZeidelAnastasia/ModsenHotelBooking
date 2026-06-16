@@ -1,19 +1,21 @@
 package com.example.hotelbooking.dto;
 
-import lombok.Data;
+import jakarta.validation.constraints.NotBlank;
 
-import java.util.UUID;
+public record HotelRequestDTO(
 
-@Data
-public class HotelRequestDTO {
+        @NotBlank(message = "Name cannot be empty")
+        String name,
 
-    private String name;
+        @NotBlank(message = "City cannot be empty")
+        String city,
 
-    private String city;
+        @NotBlank(message = "Country cannot be empty")
+        String country,
 
-    private String country;
+        @NotBlank(message = "Address cannot be empty")
+        String address,
 
-    private String address;
-
-    private String managerId;
+        String managerId
+) {
 }

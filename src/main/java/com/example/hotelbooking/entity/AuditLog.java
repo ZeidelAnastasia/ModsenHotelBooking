@@ -1,16 +1,19 @@
 package com.example.hotelbooking.entity;
 
-import com.example.hotelbooking.enums.AuditAction;
+import com.example.hotelbooking.entity.enums.AuditAction;
 import lombok.Builder;
 import lombok.Data;
+import lombok.Getter;
+import lombok.Setter;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDateTime;
 
-@Data
 @Builder
+@Setter
+@Getter
 @Document("audit_logs")
 public class AuditLog {
 

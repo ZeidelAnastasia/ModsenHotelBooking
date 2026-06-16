@@ -1,15 +1,22 @@
 package com.example.hotelbooking.dto;
 
-import lombok.Data;
+import jakarta.validation.constraints.FutureOrPresent;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 
 import java.time.LocalDate;
 
-@Data
-public class BookingRequestDTO {
+public record BookingRequestDTO(
 
-    private String roomId;
+        @NotBlank(message = "Room ID cannot be empty")
+        String roomId,
 
-    private LocalDate checkInDate;
+        @NotNull(message = "Check-in date cannot be empty")
+        @FutureOrPresent
+        LocalDate checkInDate,
 
-    private LocalDate checkOutDate;
+        @NotNull(message = "Check-out date cannot be empty")
+        @FutureOrPresent
+        LocalDate checkOutDate
+) {
 }

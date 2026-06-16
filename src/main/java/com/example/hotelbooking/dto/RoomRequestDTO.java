@@ -1,25 +1,34 @@
 package com.example.hotelbooking.dto;
 
-import com.example.hotelbooking.enums.RoomType;
-import lombok.Data;
+import com.example.hotelbooking.entity.enums.RoomType;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Positive;
 
 import java.math.BigDecimal;
 import java.util.List;
 
-@Data
-public class RoomRequestDTO {
+public record RoomRequestDTO (
 
-    private String hotelId;
+    String hotelId,
 
-    private RoomType roomType;
+    @NotNull(message = "Room type cannot be empty")
+    RoomType roomType,
 
-    private BigDecimal pricePerNight;
+    @NotNull(message = "Price per night cannot be empty")
+    BigDecimal pricePerNight,
 
-    private Integer capacity;
+    @NotNull(message = "Capacity cannot be empty")
+    @Min(value = 1, message = "Capacity can not be less than one")
+    Integer capacity,
 
-    private String description;
+    String description,
 
-    private List<String> amenities;
+    List<String> amenities,
 
-    private Double area;
+    @NotNull(message = "Area cannot be empty")
+    @Positive(message = "Area can not be negative")
+    Double area
+){
 }

@@ -1,7 +1,7 @@
 package com.example.hotelbooking.config;
 
 import com.example.hotelbooking.entity.User;
-import com.example.hotelbooking.enums.UserRole;
+import com.example.hotelbooking.entity.enums.UserRole;
 import com.example.hotelbooking.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.CommandLineRunner;

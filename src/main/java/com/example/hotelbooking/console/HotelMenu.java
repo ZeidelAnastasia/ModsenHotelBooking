@@ -57,29 +57,32 @@ public class HotelMenu {
 
     private void createHotel() {
 
-        HotelRequestDTO dto = new HotelRequestDTO();
-
         System.out.print("Name: ");
-        dto.setName(scanner.nextLine());
+        String name = scanner.nextLine();
 
         System.out.print("City: ");
-        dto.setCity(scanner.nextLine());
+        String city = scanner.nextLine();
 
         System.out.print("Country: ");
-        dto.setCountry(scanner.nextLine());
+        String country = scanner.nextLine();
 
         System.out.print("Address: ");
-        dto.setAddress(scanner.nextLine());
+        String address = scanner.nextLine();
 
         System.out.print("Manager ID: ");
-        dto.setManagerId(scanner.nextLine());
+        String managerId = scanner.nextLine();
 
-        HotelResponseDTO hotel =
-                hotelService.createHotel(dto);
-
-        System.out.println(
-                "Hotel created. ID = " + hotel.getId()
+        HotelRequestDTO dto = new HotelRequestDTO(
+                name,
+                city,
+                country,
+                address,
+                managerId
         );
+
+        HotelResponseDTO hotel = hotelService.createHotel(dto);
+
+        System.out.println("Hotel created. ID = " + hotel.id());
     }
 
     private void updateHotel() {
@@ -87,22 +90,28 @@ public class HotelMenu {
         System.out.print("Hotel ID: ");
         String hotelId = scanner.nextLine();
 
-        HotelRequestDTO dto = new HotelRequestDTO();
+        System.out.print("Name: ");
+        String name = scanner.nextLine();
 
-        System.out.print("New name: ");
-        dto.setName(scanner.nextLine());
+        System.out.print("City: ");
+        String city = scanner.nextLine();
 
-        System.out.print("New city: ");
-        dto.setCity(scanner.nextLine());
+        System.out.print("Country: ");
+        String country = scanner.nextLine();
 
-        System.out.print("New country: ");
-        dto.setCountry(scanner.nextLine());
-
-        System.out.print("New address: ");
-        dto.setAddress(scanner.nextLine());
+        System.out.print("Address: ");
+        String address = scanner.nextLine();
 
         System.out.print("Manager ID: ");
-        dto.setManagerId(scanner.nextLine());
+        String managerId = scanner.nextLine();
+
+        HotelRequestDTO dto = new HotelRequestDTO(
+                name,
+                city,
+                country,
+                address,
+                managerId
+        );
 
         hotelService.updateHotel(hotelId, dto);
 
@@ -139,11 +148,11 @@ public class HotelMenu {
         hotels.getContent().forEach(hotel ->
                 System.out.printf(
                         "ID=%s | %s | %s, %s | Rating=%.2f%n",
-                        hotel.getId(),
-                        hotel.getName(),
-                        hotel.getCity(),
-                        hotel.getCountry(),
-                        hotel.getRating()
+                        hotel.id(),
+                        hotel.name(),
+                        hotel.city(),
+                        hotel.country(),
+                        hotel.rating()
                 )
         );
 

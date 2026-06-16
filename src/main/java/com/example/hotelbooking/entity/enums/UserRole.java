@@ -1,4 +1,4 @@
-package com.example.hotelbooking.enums;
+package com.example.hotelbooking.entity.enums;
 
 public enum UserRole {
     ADMIN,

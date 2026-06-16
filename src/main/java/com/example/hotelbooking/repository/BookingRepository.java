@@ -1,7 +1,7 @@
 package com.example.hotelbooking.repository;
 
 import com.example.hotelbooking.entity.Booking;
-import com.example.hotelbooking.enums.BookingStatus;
+import com.example.hotelbooking.entity.enums.BookingStatus;
 import org.springframework.data.mongodb.repository.MongoRepository;
 
 import java.util.List;

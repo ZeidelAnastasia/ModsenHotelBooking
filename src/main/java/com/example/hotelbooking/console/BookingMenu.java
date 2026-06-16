@@ -6,6 +6,7 @@ import com.example.hotelbooking.service.BookingService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Scanner;
 
@@ -91,20 +92,24 @@ public class BookingMenu {
 
     private void createBooking() {
 
-        BookingRequestDTO dto = new BookingRequestDTO();
-
         System.out.print("Room ID: ");
-        dto.setRoomId(scanner.nextLine());
+        String roomId = scanner.nextLine();
 
-        System.out.print("Check-in date (yyyy-MM-dd): ");
-        dto.setCheckInDate(java.time.LocalDate.parse(scanner.nextLine()));
+        System.out.print("Check-in date (yyyy-mm-dd): ");
+        LocalDate checkInDate = LocalDate.parse(scanner.nextLine());
 
-        System.out.print("Check-out date (yyyy-MM-dd): ");
-        dto.setCheckOutDate(java.time.LocalDate.parse(scanner.nextLine()));
+        System.out.print("Check-out date (yyyy-mm-dd): ");
+        LocalDate checkOutDate = LocalDate.parse(scanner.nextLine());
+
+        BookingRequestDTO dto = new BookingRequestDTO(
+                roomId,
+                checkInDate,
+                checkOutDate
+        );
 
         BookingResponseDTO booking = bookingService.createBooking(dto);
 
-        System.out.println("Booking created successfully. ID = " + booking.getId());
+        System.out.println("Booking created successfully. ID = " + booking.id());
     }
 
     private void showMyBookings() {
@@ -166,10 +171,10 @@ public class BookingMenu {
 
         System.out.printf(
                 "ID=%s | User=%s | Room=%s | Status=%s%n",
-                b.getId(),
-                b.getUserId(),
-                b.getRoomId(),
-                b.getStatus()
+                b.id(),
+                b.userId(),
+                b.roomId(),
+                b.status()
         );
     }
 }

@@ -2,7 +2,7 @@ package com.example.hotelbooking.service;
 
 import com.example.hotelbooking.entity.AuditLog;
 import com.example.hotelbooking.entity.User;
-import com.example.hotelbooking.enums.AuditAction;
+import com.example.hotelbooking.entity.enums.AuditAction;
 
 import java.util.List;
 

@@ -1,6 +1,6 @@
 package com.example.hotelbooking.loyaltyStrategy;
 
-import com.example.hotelbooking.enums.LoyaltyTier;
+import com.example.hotelbooking.entity.enums.LoyaltyTier;
 import org.springframework.stereotype.Component;
 
 import java.math.BigDecimal;

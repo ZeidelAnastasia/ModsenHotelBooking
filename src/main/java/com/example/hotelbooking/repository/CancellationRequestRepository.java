@@ -1,7 +1,7 @@
 package com.example.hotelbooking.repository;
 
 import com.example.hotelbooking.entity.CancellationRequest;
-import com.example.hotelbooking.enums.CancellationRequestStatus;
+import com.example.hotelbooking.entity.enums.CancellationRequestStatus;
 import org.springframework.data.mongodb.repository.MongoRepository;
 
 import java.util.List;

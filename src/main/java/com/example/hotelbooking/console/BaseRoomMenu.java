@@ -1,7 +1,7 @@
 package com.example.hotelbooking.console;
 
 import com.example.hotelbooking.dto.RoomResponseDTO;
-import com.example.hotelbooking.enums.RoomType;
+import com.example.hotelbooking.entity.enums.RoomType;
 import com.example.hotelbooking.service.RoomService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
@@ -123,11 +123,11 @@ public abstract class BaseRoomMenu {
 
         rooms.getContent().forEach(room -> System.out.printf(
                 "Id=%s | Hotel=%s | Type=%s | Price=%s | Capacity=%d%n",
-                room.getId(),
-                room.getHotelId(),
-                room.getRoomType(),
-                room.getPricePerNight(),
-                room.getCapacity()
+                room.id(),
+                room.hotelId(),
+                room.roomType(),
+                room.pricePerNight(),
+                room.capacity()
         ));
 
         System.out.println("\nPage "

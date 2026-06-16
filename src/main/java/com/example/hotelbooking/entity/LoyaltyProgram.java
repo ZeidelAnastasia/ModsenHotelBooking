@@ -1,17 +1,15 @@
 package com.example.hotelbooking.entity;
 
-import com.example.hotelbooking.enums.LoyaltyTier;
-import lombok.AllArgsConstructor;
-import lombok.Builder;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import com.example.hotelbooking.entity.enums.LoyaltyTier;
+import lombok.*;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.math.BigDecimal;
 
-@Data
 @Builder
+@Setter
+@Getter
 @NoArgsConstructor
 @AllArgsConstructor
 @Document(collection = "loyalty_programs")
