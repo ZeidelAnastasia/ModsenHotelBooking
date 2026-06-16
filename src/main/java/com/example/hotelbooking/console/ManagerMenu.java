@@ -17,7 +17,7 @@ public class ManagerMenu {
     private final BookingMenu bookingMenu;
     private final CancellationRequestMenu cancellationRequestMenu;
 
-    private final Scanner scanner = new Scanner(System.in);
+    private final Scanner scanner;
 
     public void start() {
 

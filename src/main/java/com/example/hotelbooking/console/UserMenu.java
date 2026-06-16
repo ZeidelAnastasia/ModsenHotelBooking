@@ -16,7 +16,7 @@ public class UserMenu {
 
     private final UserService userService;
 
-    private final Scanner scanner = new Scanner(System.in);
+    private final Scanner scanner;
 
     public void start() {
 

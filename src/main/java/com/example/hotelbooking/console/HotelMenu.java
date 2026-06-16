@@ -15,7 +15,7 @@ public class HotelMenu {
 
     private final HotelService hotelService;
 
-    private final Scanner scanner = new Scanner(System.in);
+    private final Scanner scanner;
 
     public void start() {
 

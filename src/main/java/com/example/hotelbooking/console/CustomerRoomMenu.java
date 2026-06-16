@@ -3,11 +3,13 @@ package com.example.hotelbooking.console;
 import com.example.hotelbooking.service.RoomService;
 import org.springframework.stereotype.Component;
 
+import java.util.Scanner;
+
 @Component
 public class CustomerRoomMenu extends BaseRoomMenu {
 
-    public CustomerRoomMenu(RoomService roomService) {
-        super(roomService);
+    public CustomerRoomMenu(RoomService roomService, Scanner scanner) {
+        super(roomService, scanner);
     }
 
     public void start() {

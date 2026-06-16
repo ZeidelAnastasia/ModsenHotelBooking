@@ -14,7 +14,7 @@ public class CancellationRequestMenu {
 
     private final CancellationRequestService requestService;
 
-    private final Scanner scanner = new Scanner(System.in);
+    private final Scanner scanner;
 
     public void customerMenu() {
 

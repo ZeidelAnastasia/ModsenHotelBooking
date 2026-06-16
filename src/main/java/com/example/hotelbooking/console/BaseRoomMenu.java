@@ -15,7 +15,7 @@ public abstract class BaseRoomMenu {
 
     protected final RoomService roomService;
 
-    protected final Scanner scanner = new Scanner(System.in);
+    protected final Scanner scanner;
 
     protected void viewHotelRooms() {
 

@@ -16,7 +16,7 @@ public class AdminMenu {
     private final HotelMenu hotelMenu;
     private final ManagerRoomMenu managerRoomMenu;
 
-    private final Scanner scanner = new Scanner(System.in);
+    private final Scanner scanner;
 
     public void start() {
 

@@ -10,12 +10,14 @@ import org.springframework.stereotype.Component;
 import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Scanner;
 
 @Component
 public class ManagerRoomMenu extends BaseRoomMenu {
 
-    public ManagerRoomMenu(RoomService roomService) {
-        super((roomService));
+    public ManagerRoomMenu(RoomService roomService, Scanner scanner) {
+
+        super(roomService, scanner);
     }
 
     public void start() {

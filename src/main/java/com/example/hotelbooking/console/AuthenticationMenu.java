@@ -15,7 +15,7 @@ public class AuthenticationMenu {
 
     private final AuthService authService;
 
-    private final Scanner scanner = new Scanner(System.in);
+    private final Scanner scanner;
 
     public boolean showMenu() {
 
