@@ -25,4 +25,8 @@ public class LoyaltyProgram {
     private LoyaltyTier tier;
 
     private BigDecimal totalSpent;
+
+    public void addPoints(int points){
+        this.totalPoints += points;
+    }
 }

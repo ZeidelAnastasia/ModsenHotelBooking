@@ -78,7 +78,7 @@ public class LoyaltyServiceImpl implements LoyaltyService {
                 .setScale(0, RoundingMode.DOWN)
                 .intValue();
 
-        program.setTotalPoints(program.getTotalPoints() + points);
+        program.addPoints(points);
 
         program.setTotalSpent(program.getTotalSpent().add(bookingPrice));
 
