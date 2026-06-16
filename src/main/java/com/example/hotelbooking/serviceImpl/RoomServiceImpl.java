@@ -104,7 +104,6 @@ public class RoomServiceImpl implements RoomService {
         Room room = roomRepository.findById(roomId)
                 .orElseThrow(()-> new RoomNotFoundException(roomId));
 
-        room.setHotelId(dto.hotelId());
         room.setRoomType(dto.roomType());
         room.setPricePerNight(dto.pricePerNight());
         room.setCapacity(dto.capacity());
