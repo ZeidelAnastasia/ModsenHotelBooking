@@ -283,7 +283,7 @@ public class RoomServiceImpl implements RoomService {
     ) {
 
         List<Booking> bookings =
-                bookingRepository.findByRoomIdAndStatusIn(
+                bookingRepository.findByRoomIdAndStatusInAndIsDeletedFalse(
                         roomId,
                         List.of(
                                 BookingStatus.CREATED,

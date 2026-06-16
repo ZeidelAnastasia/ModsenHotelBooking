@@ -54,7 +54,7 @@ public class AuthServiceImpl implements AuthService {
 
     @Override
     public void login(LoginDTO dto) {
-        User user = userRepository.findByUsername(dto.username())
+        User user = userRepository.findByUsernameAndIsDeletedFalse(dto.username())
                 .orElseThrow(() -> new AuthenticationException("Invalid username"
                 ));
         if (user.isDeleted()) {

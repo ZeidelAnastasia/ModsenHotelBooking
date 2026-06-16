@@ -11,15 +11,7 @@ import java.util.Optional;
 
 public interface HotelRepository extends MongoRepository<Hotel, String> {
 
-    Page<Hotel> findByCityIgnoreCase(String city, Pageable pageable);
-
-    Page<Hotel> findByCountryIgnoreCase(String country, Pageable pageable);
-
-    Page<Hotel> findByRatingGreaterThanEqual(Double rating, Pageable pageable);
-
-    Page<Hotel> findByManagerId(String managerId, Pageable pageable);
-
-    Optional<Hotel> findByNameAndCity(String name, String city);
+    Page<Hotel> findByManagerIdAndIsDeletedFalse(String managerId, Pageable pageable);
 
     @Query("""
 {

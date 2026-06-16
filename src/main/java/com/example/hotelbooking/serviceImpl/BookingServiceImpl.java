@@ -53,7 +53,7 @@ public class BookingServiceImpl implements BookingService {
         Room room = roomRepository.findById(dto.roomId())
                 .orElseThrow(()-> new RoomNotFoundException(dto.roomId()));
 
-        boolean hasConflict = bookingRepository.findByRoomIdAndStatusIn(
+        boolean hasConflict = bookingRepository.findByRoomIdAndStatusInAndIsDeletedFalse(
                 room.getId(),
                 List.of(BookingStatus.CREATED,
                         BookingStatus.CONFIRMED
@@ -118,7 +118,7 @@ public class BookingServiceImpl implements BookingService {
 
         Pageable pageable = PageRequest.of(page, size);
 
-        return bookingRepository.findByUserId(
+        return bookingRepository.findByUserIdAndIsDeletedFalse(
                 currentUser.getId(),
                 pageable
         ).map(bookingMapper::toDto);
@@ -133,7 +133,7 @@ public class BookingServiceImpl implements BookingService {
         User currentUser = userContext.getCurrentUser();
 
         List<String> managerHotelIds =
-                hotelRepository.findByManagerId(
+                hotelRepository.findByManagerIdAndIsDeletedFalse(
                                 currentUser.getId(),
                                 Pageable.unpaged()
                         )

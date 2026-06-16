@@ -11,12 +11,12 @@ import java.util.List;
 public interface BookingRepository
         extends MongoRepository<Booking, String> {
 
-    Page<Booking> findByUserId(
+    Page<Booking> findByUserIdAndIsDeletedFalse(
             String userId,
             Pageable pageable
     );
 
-    List<Booking> findByRoomIdAndStatusIn(
+    List<Booking> findByRoomIdAndStatusInAndIsDeletedFalse(
             String roomId,
             List<BookingStatus> statuses
     );
