@@ -11,6 +11,7 @@ import com.example.hotelbooking.service.LoyaltyService;
 import jakarta.annotation.PostConstruct;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
@@ -26,7 +27,17 @@ public class LoyaltyServiceImpl implements LoyaltyService {
     private final LoyaltyRepository loyaltyRepository;
     private final LoyaltyMapper loyaltyMapper;
     private final List<LoyaltyDiscountStrategy> strategyList;
+
     private Map<LoyaltyTier, LoyaltyDiscountStrategy> strategies;
+
+    @Value("${loyalty.tier.silver}")
+    private Integer silverTier;
+
+    @Value("${loyalty.tier.gold}")
+    private Integer goldTier;
+
+    @Value("${loyalty.tier.platinum}")
+    private Integer platinumTier;
 
     @PostConstruct
     public void init() {
@@ -90,13 +101,13 @@ public class LoyaltyServiceImpl implements LoyaltyService {
     private void updateTier(LoyaltyProgram program){
         BigDecimal totalSpent = program.getTotalSpent();
 
-        if (totalSpent.compareTo(BigDecimal.valueOf(10000)) >= 0){
+        if (totalSpent.compareTo(BigDecimal.valueOf(platinumTier)) >= 0){
             program.setTier(LoyaltyTier.PLATINUM);
 
-        } else if (totalSpent.compareTo(BigDecimal.valueOf(5000)) >= 0){
+        } else if (totalSpent.compareTo(BigDecimal.valueOf(goldTier)) >= 0){
             program.setTier(LoyaltyTier.GOLD);
 
-        } else if (totalSpent.compareTo(BigDecimal.valueOf(1000)) >= 0) {
+        } else if (totalSpent.compareTo(BigDecimal.valueOf(silverTier)) >= 0) {
             program.setTier(LoyaltyTier.SILVER);
 
         } else program.setTier(LoyaltyTier.BRONZE);

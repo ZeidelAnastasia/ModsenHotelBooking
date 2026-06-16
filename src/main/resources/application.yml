@@ -3,3 +3,14 @@ spring:
     mongodb:
       uri: mongodb://admin:admin@localhost:27017/hotel_booking?authSource=admin
       auto-index-creation: true
+
+loyalty:
+  discount:
+    silver: 0.05
+    gold: 0.10
+    platinum: 0.20
+
+  tier:
+    silver: 1000
+    gold: 5000
+    platinum: 10000
