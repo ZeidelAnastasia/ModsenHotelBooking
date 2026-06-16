@@ -9,6 +9,7 @@ public interface UserService {
 
     Page<UserResponseDTO> getUsers(int page, int size);
 
+    @Transactional(readOnly = true)
     UserResponseDTO getById(String id);
 
     @Transactional

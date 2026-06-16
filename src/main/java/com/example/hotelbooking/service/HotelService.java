@@ -16,8 +16,10 @@ public interface HotelService {
     @Transactional
     void deleteHotel(String hotelId);
 
+    @Transactional(readOnly = true)
     HotelResponseDTO getHotelById(String hotelId);
 
+    @Transactional(readOnly = true)
     Page<HotelResponseDTO> searchHotels(
             String city,
             String country,

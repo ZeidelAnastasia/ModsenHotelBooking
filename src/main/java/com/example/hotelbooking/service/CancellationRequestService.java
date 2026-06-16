@@ -9,6 +9,7 @@ public interface CancellationRequestService {
 
     CancellationRequest createRequest(String bookingId);
 
+    @Transactional(readOnly = true)
     List<CancellationRequest> getPendingRequest();
 
     @Transactional

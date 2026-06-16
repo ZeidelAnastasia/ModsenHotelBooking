@@ -20,14 +20,17 @@ public interface RoomService {
     @Transactional
     void deleteRoom(String roomId);
 
+    @Transactional(readOnly = true)
     RoomResponseDTO getRoomById(String roomId);
 
+    @Transactional(readOnly = true)
     Page<RoomResponseDTO> getHotelRooms(
             String hotelId,
             int page,
             int size
     );
 
+    @Transactional(readOnly = true)
     Page<RoomResponseDTO> filterRooms(
             RoomType roomType,
             Integer capacity,
@@ -38,6 +41,7 @@ public interface RoomService {
             int size
     );
 
+    @Transactional(readOnly = true)
     Page<RoomResponseDTO> findAvailableRooms(
             LocalDate checkIn,
             LocalDate checkOut,

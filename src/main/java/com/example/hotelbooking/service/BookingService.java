@@ -15,11 +15,13 @@ public interface BookingService {
     @Transactional
     void requestCancellation(String bookingId);
 
+    @Transactional(readOnly = true)
     Page<BookingResponseDTO> getMyBookings(
             int page,
             int size
     );
 
+    @Transactional(readOnly = true)
     Page<BookingResponseDTO> getManagerBookings(
             int page,
             int size
