@@ -239,39 +239,61 @@ public class RoomServiceImpl implements RoomService {
             int size
     ) {
 
-        List<Room> availableRooms =
-                roomRepository.findByIsDeletedFalse()
+        Query bookingQuery = new Query();
+
+        bookingQuery.addCriteria(
+                Criteria.where("status")
+                        .in(
+                                BookingStatus.CREATED,
+                                BookingStatus.CONFIRMED
+                        )
+        );
+
+        bookingQuery.addCriteria(Criteria.where("checkInDate").lt(checkOut));
+
+        bookingQuery.addCriteria(Criteria.where("checkOutDate").gt(checkIn));
+
+        List<String> occupiedRoomIds =
+                mongoTemplate.find(
+                                bookingQuery,
+                                Booking.class
+                        )
                         .stream()
-                        .filter(room ->
-                                isRoomAvailable(
-                                        room.getId(),
-                                        checkIn,
-                                        checkOut
-                                ))
+                        .map(Booking::getRoomId)
+                        .distinct()
                         .toList();
 
-        Pageable pageable =
-                PageRequest.of(page, size);
+        Query roomQuery = new Query();
 
-        int start =
-                (int) pageable.getOffset();
+        roomQuery.addCriteria(Criteria.where("isDeleted").is(false));
 
-        int end =
-                Math.min(
-                        start + pageable.getPageSize(),
-                        availableRooms.size()
-                );
+        if (!occupiedRoomIds.isEmpty()) {
 
-        List<RoomResponseDTO> content =
-                availableRooms.subList(start, end)
+            roomQuery.addCriteria(Criteria.where("id").nin(occupiedRoomIds));
+        }
+
+        long total = mongoTemplate.count(
+                roomQuery,
+                Room.class
+        );
+
+        Pageable pageable = PageRequest.of(page, size);
+
+        roomQuery.with(pageable);
+
+        List<RoomResponseDTO> rooms =
+                mongoTemplate.find(
+                                roomQuery,
+                                Room.class
+                        )
                         .stream()
                         .map(roomMapper::toDto)
                         .toList();
 
         return new PageImpl<>(
-                content,
+                rooms,
                 pageable,
-                availableRooms.size()
+                total
         );
     }
 
