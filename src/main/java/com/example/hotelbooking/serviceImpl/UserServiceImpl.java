@@ -14,6 +14,7 @@ import com.example.hotelbooking.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -47,13 +48,8 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @PreAuthorize("@securityService.isAdmin()")
     public void changeRole(String userId, UserRole newRole) {
-
-        User currentUser = userContext.getCurrentUser();
-
-        if (currentUser.getRole() != UserRole.ADMIN) {
-            throw new AccessDeniedException("Only admins can change roles");
-        }
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException(userId));
@@ -77,13 +73,8 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @PreAuthorize("@securityService.isAdmin()")
     public void deleteUser(String userId) {
-
-        User currentUser = userContext.getCurrentUser();
-
-        if (currentUser.getRole() != UserRole.ADMIN) {
-            throw new AccessDeniedException("Only admins can change roles");
-        }
 
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new UserNotFoundException(userId));

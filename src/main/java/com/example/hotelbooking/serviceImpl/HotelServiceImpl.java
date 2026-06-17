@@ -20,6 +20,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -33,14 +34,8 @@ public class HotelServiceImpl implements HotelService {
     private final UserRepository userRepository;
 
     @Override
+    @PreAuthorize("@securityService.isAdminOrManager()")
     public HotelResponseDTO createHotel(HotelRequestDTO dto) {
-
-        UserRole role = userContext.getCurrentUser().getRole();
-
-        if (role != UserRole.ADMIN && role != UserRole.HOTEL_MANAGER) {
-
-            throw new AccessDeniedException("Access denied");
-        }
 
         if(hotelRepository.existsByNameAndCity(dto.name(), dto.city())) {
             throw new HotelBookingException("Hotel with name '" + dto.name() +
@@ -64,26 +59,14 @@ public class HotelServiceImpl implements HotelService {
     }
 
     @Override
+    @PreAuthorize(
+            "@securityService.isAdminOrManager() and " +
+                    "@securityService.canManageHotel(#hotelId)"
+    )
     public HotelResponseDTO updateHotel(String hotelId, HotelRequestDTO dto) {
-
-        UserRole role = userContext.getCurrentUser().getRole();
-
-        if (role != UserRole.ADMIN && role != UserRole.HOTEL_MANAGER) {
-
-            throw new AccessDeniedException("Access denied");
-        }
 
         Hotel hotel = hotelRepository.findById(hotelId)
                 .orElseThrow(()-> new HotelNotFoundException(hotelId));
-
-        User currentUser =
-                userContext.getCurrentUser();
-
-        if (currentUser.getRole() == UserRole.HOTEL_MANAGER &&
-                !hotel.getManagerId().equals(currentUser.getId())) {
-
-            throw new AccessDeniedException("You can manage only your hotels");
-        }
 
         if (!hotel.getName().equals(dto.name()) || !hotel.getCity().equals(dto.city())) {
 
@@ -108,26 +91,14 @@ public class HotelServiceImpl implements HotelService {
     }
 
     @Override
+    @PreAuthorize(
+            "@securityService.isAdminOrManager() and " +
+                    "@securityService.canManageHotel(#hotelId)"
+    )
     public void deleteHotel(String hotelId) {
-
-        UserRole role = userContext.getCurrentUser().getRole();
-
-        if (role != UserRole.ADMIN && role != UserRole.HOTEL_MANAGER) {
-
-            throw new AccessDeniedException("Access denied");
-        }
 
         Hotel hotel = hotelRepository.findById(hotelId)
                 .orElseThrow(()-> new HotelNotFoundException(hotelId));
-
-        User currentUser =
-                userContext.getCurrentUser();
-
-        if (currentUser.getRole() == UserRole.HOTEL_MANAGER &&
-                !hotel.getManagerId().equals(currentUser.getId())) {
-
-            throw new AccessDeniedException("You can manage only your hotels");
-        }
 
         hotel.setDeleted(true);
 

@@ -22,6 +22,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
@@ -41,14 +42,10 @@ public class BookingServiceImpl implements BookingService {
     private final CancellationRequestService requestService;
 
     @Override
+    @PreAuthorize("@securityService.isCustomer()")
     public BookingResponseDTO createBooking(BookingRequestDTO dto) {
 
         User currentUser = userContext.getCurrentUser();
-
-        if (userContext.getCurrentUser().getRole() != UserRole.CUSTOMER) {
-
-            throw new AccessDeniedException("Only customers can create bookings");
-        }
 
         Room room = roomRepository.findById(dto.roomId())
                 .orElseThrow(()-> new RoomNotFoundException(dto.roomId()));
@@ -185,12 +182,8 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
+    @PreAuthorize("@securityService.isManager()")
     public void confirmBooking(String bookingId) {
-
-        if (userContext.getCurrentUser().getRole() != UserRole.HOTEL_MANAGER) {
-
-            throw new AccessDeniedException("Only managers can confirm bookings");
-        }
 
         Booking booking = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
@@ -215,12 +208,8 @@ public class BookingServiceImpl implements BookingService {
     }
 
     @Override
+    @PreAuthorize("@securityService.isManager()")
     public void completeBooking(String bookingId) {
-
-        if (userContext.getCurrentUser().getRole() != UserRole.HOTEL_MANAGER) {
-
-            throw new AccessDeniedException("Only managers can complete bookings");
-        }
 
         Booking booking = bookingRepository.findById(bookingId)
                 .orElseThrow(() -> new BookingNotFoundException(bookingId));
