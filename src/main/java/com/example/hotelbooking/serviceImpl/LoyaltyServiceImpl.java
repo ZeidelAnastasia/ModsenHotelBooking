@@ -115,13 +115,11 @@ public class LoyaltyServiceImpl implements LoyaltyService {
 
     private LoyaltyProgram createProgram(String userId){
 
-        LoyaltyProgram program = LoyaltyProgram.builder()
+        return LoyaltyProgram.builder()
                 .userId(userId)
                 .totalPoints(0)
                 .totalSpent(BigDecimal.ZERO)
                 .tier(LoyaltyTier.BRONZE)
                 .build();
-
-        return loyaltyRepository.save(program);
     }
 }

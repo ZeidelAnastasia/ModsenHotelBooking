@@ -3,16 +3,13 @@ package com.example.hotelbooking.serviceImpl;
 import com.example.hotelbooking.dto.RoomRequestDTO;
 import com.example.hotelbooking.dto.RoomResponseDTO;
 import com.example.hotelbooking.entity.Booking;
-import com.example.hotelbooking.entity.Hotel;
 import com.example.hotelbooking.entity.Room;
-import com.example.hotelbooking.entity.User;
 import com.example.hotelbooking.entity.enums.BookingStatus;
 import com.example.hotelbooking.entity.enums.RoomType;
-import com.example.hotelbooking.entity.enums.UserRole;
-import com.example.hotelbooking.exception.AccessDeniedException;
 import com.example.hotelbooking.exception.HotelNotFoundException;
 import com.example.hotelbooking.exception.RoomNotFoundException;
 import com.example.hotelbooking.mapper.RoomMapper;
+import com.example.hotelbooking.query.RoomQueryBuilder;
 import com.example.hotelbooking.repository.BookingRepository;
 import com.example.hotelbooking.repository.HotelRepository;
 import com.example.hotelbooking.repository.RoomRepository;
@@ -137,53 +134,33 @@ public class RoomServiceImpl implements RoomService {
             int size
     ) {
 
-        Query query = new Query();
+        Query query = RoomQueryBuilder.buildRoomFilterQuery(
+                roomType,
+                capacity,
+                minPrice,
+                maxPrice,
+                amenity
+        );
 
-        query.addCriteria(Criteria.where("isDeleted").is(false));
+        long total =
+                mongoTemplate.count(query, Room.class);
 
-        if (roomType != null) {
-            query.addCriteria(Criteria.where("roomType").is(roomType));
-        }
-
-        if (capacity != null) {
-            query.addCriteria(Criteria.where("capacity").gte(capacity));
-        }
-
-        if (minPrice != null || maxPrice != null) {
-
-            Criteria priceCriteria = Criteria.where("pricePerNight");
-
-            if (minPrice != null) {
-                priceCriteria.gte(minPrice);
-            }
-
-            if (maxPrice != null) {
-                priceCriteria.lte(maxPrice);
-            }
-
-            query.addCriteria(priceCriteria);
-        }
-
-        if (amenity != null && !amenity.isBlank()) {
-
-            query.addCriteria(
-                    Criteria.where("amenities").regex(amenity, "i")
-            );
-        }
-
-        long total = mongoTemplate.count(query, Room.class);
-
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable =
+                PageRequest.of(page, size);
 
         query.with(pageable);
 
-        List<RoomResponseDTO> rooms = mongoTemplate
-                .find(query, Room.class)
-                .stream()
-                .map(roomMapper::toDto)
-                .toList();
+        List<RoomResponseDTO> rooms =
+                mongoTemplate.find(query, Room.class)
+                        .stream()
+                        .map(roomMapper::toDto)
+                        .toList();
 
-        return new PageImpl<>(rooms, pageable, total);
+        return new PageImpl<>(
+                rooms,
+                pageable,
+                total
+        );
     }
 
     @Override
@@ -194,19 +171,11 @@ public class RoomServiceImpl implements RoomService {
             int size
     ) {
 
-        Query bookingQuery = new Query();
-
-        bookingQuery.addCriteria(
-                Criteria.where("status")
-                        .in(
-                                BookingStatus.CREATED,
-                                BookingStatus.CONFIRMED
-                        )
-        );
-
-        bookingQuery.addCriteria(Criteria.where("checkInDate").lt(checkOut));
-
-        bookingQuery.addCriteria(Criteria.where("checkOutDate").gt(checkIn));
+        Query bookingQuery =
+                RoomQueryBuilder.buildOccupiedRoomsQuery(
+                        checkIn,
+                        checkOut
+                );
 
         List<String> occupiedRoomIds =
                 mongoTemplate.find(
@@ -218,21 +187,19 @@ public class RoomServiceImpl implements RoomService {
                         .distinct()
                         .toList();
 
-        Query roomQuery = new Query();
+        Query roomQuery =
+                RoomQueryBuilder.buildAvailableRoomsQuery(
+                        occupiedRoomIds
+                );
 
-        roomQuery.addCriteria(Criteria.where("isDeleted").is(false));
+        long total =
+                mongoTemplate.count(
+                        roomQuery,
+                        Room.class
+                );
 
-        if (!occupiedRoomIds.isEmpty()) {
-
-            roomQuery.addCriteria(Criteria.where("id").nin(occupiedRoomIds));
-        }
-
-        long total = mongoTemplate.count(
-                roomQuery,
-                Room.class
-        );
-
-        Pageable pageable = PageRequest.of(page, size);
+        Pageable pageable =
+                PageRequest.of(page, size);
 
         roomQuery.with(pageable);
 
